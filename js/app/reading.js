@@ -1,5 +1,5 @@
 // The panel beside the template: what a sigil says, and where that comes from.
-import { DISCLAIMER, gematria, isHebrew, LETTERS, NAMES, nearNames, readSigil, template } from '../engine/index.js';
+import { DISCLAIMER, gematria, isHebrew, LETTERS, NAMES, nearNames, readSigil, readyFor, template } from '../engine/index.js';
 import { h } from './dom.js';
 import { familyOf, ROOMS, TRY } from './rooms.js';
 import { dictionary } from './dictionary.js';
@@ -24,7 +24,14 @@ const numbers = (value, self) => {
 export function opening(t, go) {
   const f = familyOf(t.id);
   return [h('p', { class: 'lead' }, ROOMS[t.id].about), section('Begin with', h('div', { class: 'picks' }, TRY[t.id].map((w) => pick(w, null, () => go({ q: w }))))),
-    section('Where it comes from', h('p', null, f.origin), t.id === 'rose-english' ? h('p', null, f.english) : null)];
+    section('Where it comes from', h('p', null, f.origin))];
+}
+
+/** A known angel can be finished in one step, with the Name that goes round it. */
+function offers(t, he, text, go) {
+  const all = he ? readyFor(he, text) : [], fit = t.kind === 'square' ? all.filter((a) => a.template === t.id) : all.filter((a) => !a.template);
+  const seen = fit.filter((a, i) => fit.findIndex((b) => b.ring === a.ring) === i).slice(0, 4);
+  return seen.length ? section('Finish it', h('div', { class: 'picks' }, seen.map((a) => pick(`Ring it with ${a.ring}`, a.of, () => go({ view: 'sigil', ring: a.ring, color: a.color || null, auto: true })))), h('p', { class: 'note' }, seen[0].why)) : null;
 }
 
 /** made: what makeSigil returned for typed text. go({q, he}) changes what is typed or which Hebrew is used. */
@@ -41,6 +48,8 @@ export function typed(t, made, wheel, go, st) {
       out.push(h('p', { class: 'lead' }, tr.parts.length > 1 ? h('b', null, `${p.input} `) : null, tr.parts.length > 1 ? he(p.hebrew) : null, tr.parts.length > 1 ? ' ' : null, ...how));
     }
     if (chosen && tr.certain && tr.parts[0]?.name !== known) out.push(h('p', { class: 'note' }, `This is Hebrew you chose. The sources write ${made.text} as `, he(tr.hebrew), '.'));
+    if (known?.also) out.push(h('p', { class: 'note' }, `${known.also[1]}, prints `, he(known.also[0]), '.'));
+    if (st.view === 'template') out.push(offers(t, made.hebrew, made.text, go));
     if (tr.dropped.length) out.push(h('p', { class: 'note' }, `Left out: ${tr.dropped.join(', ')}.`));
     const near = !tr.certain && !chosen ? nearNames(made.text) : [];
     if (near.length) out.push(section('Did you mean', h('div', { class: 'picks' }, near.map((n) => pick(n.name, trim(n.meaning, 44), () => go({ q: n.name }))))));
@@ -59,6 +68,7 @@ export function typed(t, made, wheel, go, st) {
   } else {
     out.push(h('p', { class: 'word' }, made.text));
     if (made.name) out.push(h('p', { class: 'lead' }, `${made.name.gloss}.`), h('p', { class: 'source' }, `${made.name.names[0]}: ${made.name.source}.`));
+    if (made.name && st.view === 'template') out.push(offers(t, made.name.he, made.text, go));
     if (made.worked) out.push(h('p', { class: 'note strong' }, `Drawn as its source works it through: ${made.worked}.`));
     const label = Object.fromEntries(t.places.map((p) => [p.id, p.label]));
     const rows = made.spelled.map((w) => {

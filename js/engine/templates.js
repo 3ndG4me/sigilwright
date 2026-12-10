@@ -33,9 +33,8 @@ const PETAL = {
 };
 for (const p of gdPlaces) [p.fill, p.ink] = PETAL[p.id];
 
-// The English lettering of the same Rose. The oldest copy found is the "Rose Cross Sigil Creator" at Wisdom's Door
-// (archived February 2002), on the Rose of Kraig's Modern Magick; Echols and Davis (Ritual, Part 5) and Erdmann
-// (Fundamental Magick, p. 170) print it unchanged. Its one difference from the Hebrew above: Kaph and Tau trade places.
+// The same Rose lettered in English (Kraig, Modern Magick, Lesson Seven), with the Golden Dawn's English powers for each letter.
+// Its one difference from the Hebrew above: Kaph and Tau trade places, as in Regardie's own drawing of the Rose.
 const ENGLISH = {
   heh: 'H', qoph: 'K, Q', tzaddi: 'Tz', ayin: 'A, O', samekh: 'S', nun: 'N', lamed: 'L', yod: 'Y, I, J', teth: 'T', cheth: 'Ch', zayin: 'Z', vau: 'V, O, U',
   kaph: 'K, Kh', tau: 'T, Th', gimel: 'G, Gh', daleth: 'D, Dh', beth: 'B, V', resh: 'R, Rh', peh: 'P, Ph, F', aleph: 'A, E', shin: 'S, Sh', mem: 'M',
@@ -94,7 +93,7 @@ export const TEMPLATES = [
   { id: 'rose-hebrew', kind: 'rose', family: 'rose', variant: 'Hebrew', name: 'Rose Cross in Hebrew', script: 'hebrew', rules: 'golden-dawn', places: gdPlaces, centre: 0.28, color: '#ffcf33',
     source: 'Regardie, The Golden Dawn, Diagram 20, p. 313; pp. 482–485', spell: spellHebrew },
   { id: 'rose-english', kind: 'rose', family: 'rose', variant: 'English', name: 'Rose Cross in English', script: 'english', rules: 'plain', places: enPlaces, centre: 0.28, color: '#ffcf33',
-    source: 'Wisdom’s Door, Rose Cross Sigil Creator (by 2002), on the Rose in Kraig, Modern Magick; also in Echols and Davis, Ritual, and Erdmann, Fundamental Magick', spell: spellEnglish },
+    source: 'Kraig, Modern Magick, Lesson Seven', spell: spellEnglish },
   square('saturn', 'Saturn', '#1b1a17'), square('jupiter', 'Jupiter', '#9a4dff'), square('mars', 'Mars', '#e3261f'), square('sun', 'the Sun', '#ff8c1a'),
   square('venus', 'Venus', '#00b36b'), square('mercury', 'Mercury', '#ffd21f'), square('moon', 'the Moon', '#2a5cff'),
 ];

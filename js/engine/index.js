@@ -4,6 +4,7 @@
 //   await loadLexicon();
 //   const s = makeSigil('rose-hebrew', 'Michael');   // s.hebrew, s.translation, s.finished, s.onTemplate
 //   toSVG(s.finished, { color: '#c00' });
+//   await loadScripts(); toSVG(s.finished, { ring: 'ADNI', ringScript: 'theban' });
 //   readSigil('rose-hebrew', s.words).exact[0];      // { word: 'Michael', meaning: ... }
 import { template, TEMPLATES, WORKED } from './templates.js';
 import { finish, fromPrint, trace } from './sigil.js';
@@ -11,7 +12,9 @@ import { PRINTED } from './printed.js';
 import { DISCLAIMER, nameKey, NAME_INDEX, getLexicon, setLexicon, toHebrew, nearNames, NAMES, SOUNDS_LIKE } from './hebrew.js';
 import { checkPlaces, englishName, placesOf, readSigil, skipRepeats } from './read.js';
 import { cleanHebrew, gematria, isHebrew, LETTERS } from './letters.js';
-import { toSVG, strokePaths } from './svg.js';
+import { ringScale, scaled, toSVG, strokePaths } from './svg.js';
+import { crowded, glyph, loadScripts, RING, script, SCRIPTS, setRing, spellRing } from './ring.js';
+import { ANGELS } from './angels.js';
 
 /** Load the English-Hebrew dictionary (about a megabyte). Without it, only sourced names and spelling by sound work. */
 export async function loadLexicon() {
@@ -58,4 +61,10 @@ export function makeSigil(templateId, text, { hebrew, words, ends, repeats = fal
   return out;
 }
 
-export { TEMPLATES, template, trace, finish, readSigil, toHebrew, nearNames, NAMES, englishName, toSVG, strokePaths, gematria, LETTERS, SOUNDS_LIKE, DISCLAIMER, isHebrew };
+export { TEMPLATES, template, trace, finish, readSigil, toHebrew, nearNames, nameKey, NAMES, englishName, toSVG, strokePaths, ringScale, scaled, ANGELS, script, SCRIPTS, loadScripts, spellRing, setRing, crowded, glyph, RING, gematria, LETTERS, SOUNDS_LIKE, DISCLAIMER, isHebrew };
+
+/** The ready-made sigils that go with a text on a template: [{ ...angel, set, setName, why }]. */
+export function readyFor(hebrew, text = '') {
+  const k = nameKey(text);
+  return ANGELS.flatMap((s) => s.angels.filter((a) => (hebrew ? a.he === hebrew : nameKey(a.name) === k || NAME_INDEX.get(k)?.he === a.he)).map((a) => ({ ...a, set: s.id, setName: s.name, why: s.why })));
+}

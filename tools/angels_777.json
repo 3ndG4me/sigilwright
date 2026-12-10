@@ -1,0 +1,386 @@
+{
+"Aries": {
+"house": [
+"איאל",
+"Ayel"
+],
+"sign": [
+"שרהיאל",
+"Sharhiel"
+],
+"day": [
+"סטרעתן",
+"Sateraton"
+],
+"night": [
+"ספעטאוי",
+"Sapatavi"
+],
+"decans": [
+[
+"זזר",
+"Zazer"
+],
+[
+"בההמי",
+"Behahemi"
+],
+[
+"סטנדר",
+"Satonder"
+]
+]
+},
+"Taurus": {
+"house": [
+"טואל",
+"Toel"
+],
+"sign": [
+"ארזיאל",
+"Araziel"
+],
+"day": [
+"ראידאל",
+"Rayel"
+],
+"night": [
+"טוטת",
+"Totath"
+],
+"decans": [
+[
+"כדמדי",
+"Kadamidi"
+],
+[
+"מנחראי",
+"Minacharai"
+],
+[
+"יכסגנוץ",
+"Yakasaganotz"
+]
+]
+},
+"Gemini": {
+"house": [
+"גיאל",
+"Giel"
+],
+"sign": [
+"סראיאל",
+"Sarayel"
+],
+"day": [
+"סערש",
+"Sarash"
+],
+"night": [
+"עגנרמען",
+"Ogameron"
+],
+"decans": [
+[
+"סגרש",
+"Sagarash"
+],
+[
+"שהדני",
+"Shehadani"
+],
+[
+"ביתון",
+"Bethon"
+]
+]
+},
+"Cancer": {
+"house": [
+"כעאל",
+"Kael"
+],
+"sign": [
+"פכיאל",
+"Pakiel"
+],
+"day": [
+"רעדר",
+"Raadar"
+],
+"night": [
+"עכאל",
+"Akel"
+],
+"decans": [
+[
+"מתראוש",
+"Mathravash"
+],
+[
+"רהדץ",
+"Rahadetz"
+],
+[
+"אלינכיר",
+"Alinkir"
+]
+]
+},
+"Leo": {
+"house": [
+"עואל",
+"Oel"
+],
+"sign": [
+"שרטיאל",
+"Sharatiel"
+],
+"day": [
+"סנהם",
+"Sanahem"
+],
+"night": [
+"זלברהית",
+"Zalberhith"
+],
+"decans": [
+[
+"לוסנהר",
+"Losanahar"
+],
+[
+"זחעי",
+"Zachi"
+],
+[
+"סהיבר",
+"Sahiber"
+]
+]
+},
+"Virgo": {
+"house": [
+"ויאל",
+"Veyel"
+],
+"sign": [
+"שלתיאל",
+"Shelathiel"
+],
+"day": [
+"לסלרא",
+"Laslara"
+],
+"night": [
+"ססיא",
+"Sasia"
+],
+"decans": [
+[
+"אננאורה",
+"Ananaurah"
+],
+[
+"ראידיה",
+"Rayadyah"
+],
+[
+"משפר",
+"Mishpar"
+]
+]
+},
+"Libra": {
+"house": [
+"יהאל",
+"Yahel"
+],
+"sign": [
+"חדקיאל",
+"Chedeqiel"
+],
+"day": [
+"תרגבון",
+"Thergebon"
+],
+"night": [
+"אחודראון",
+"Achodraon"
+],
+"decans": [
+[
+"טרסני",
+"Tarasni"
+],
+[
+"סהרנץ",
+"Saharnatz"
+],
+[
+"שחדר",
+"Shachdar"
+]
+]
+},
+"Scorpio": {
+"house": [
+"סוסול",
+"Susul"
+],
+"sign": [
+"סאיציאל",
+"Saitziel"
+],
+"day": [
+"בתחון",
+"Bethehon"
+],
+"night": [
+"סהקנב",
+"Sahaqanab"
+],
+"decans": [
+[
+"כמוץ",
+"Kamotz"
+],
+[
+"ננדוהר",
+"Nundohar"
+],
+[
+"ותרודיאל",
+"Uthrodiel"
+]
+]
+},
+"Sagittarius": {
+"house": [
+"סויעסאל",
+"Suyasel"
+],
+"sign": [
+"סריטיאל",
+"Saritiel"
+],
+"day": [
+"אהוז",
+"Ahoz"
+],
+"night": [
+"לברמים",
+"Lebarmin"
+],
+"decans": [
+[
+"משראת",
+"Mishrath"
+],
+[
+"והרין",
+"Vehrin"
+],
+[
+"אבוהא",
+"Aboha"
+]
+]
+},
+"Capricorn": {
+"house": [
+"כשניעיה",
+"Kashenyaiah"
+],
+"sign": [
+"שמקיאל",
+"Samqiel"
+],
+"day": [
+"סנדלעי",
+"Sandali"
+],
+"night": [
+"אלויר",
+"Aloyar"
+],
+"decans": [
+[
+"מסנון",
+"Misnim"
+],
+[
+"יסיסיה",
+"Yasyasyah"
+],
+[
+"יסגדיברודיאל",
+"Yasgedibarodiel"
+]
+]
+},
+"Aquarius": {
+"house": [
+"אנסואל",
+"Ansuel"
+],
+"sign": [
+"צכמקיאל",
+"Tzakmiqiel"
+],
+"day": [
+"עתור",
+"Athor"
+],
+"night": [
+"פלאון",
+"Polayan"
+],
+"decans": [
+[
+"סספם",
+"Saspam"
+],
+[
+"אבדרון",
+"Abdaron"
+],
+[
+"גרודיאל",
+"Gerodiel"
+]
+]
+},
+"Pisces": {
+"house": [
+"פשיאל",
+"Pasiel"
+],
+"sign": [
+"וכביאל",
+"Vakabiel"
+],
+"day": [
+"רמרא",
+"Ramara"
+],
+"night": [
+"נתדורינאל",
+"Nathdorinel"
+],
+"decans": [
+[
+"בהלמי",
+"Bihelami"
+],
+[
+"אורון",
+"Avron"
+],
+[
+"סטריף",
+"Satrip"
+]
+]
+}
+}

@@ -39,7 +39,7 @@ export function chooser(root) {
     return door;
   });
   root.replaceChildren(h('div', { class: 'chooser' },
-    h('header', { class: 'title' }, h('h1', null, 'Sigilwright'), h('p', null, 'Choose a template. Type a word to get its sigil, or trace a line and read what it says.')),
+    h('header', { class: 'title' }, h('h1', null, 'Sigilwright'), h('p', null, 'Choose a template. Type a word to get its sigil, or trace a line and read what it says.'), h('a', { class: 'ready', href: '#/angels' }, 'Ready-made angels')),
     h('div', { class: 'doors' }, ...doors)));
   document.title = 'Sigilwright';
 }

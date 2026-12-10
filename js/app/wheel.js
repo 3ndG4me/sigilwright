@@ -1,5 +1,5 @@
 // A template as live SVG, and a sigil drawing itself on it.
-import { strokePaths } from '../engine/index.js';
+import { RING, strokePaths } from '../engine/index.js';
 import { s, still } from './dom.js';
 export const K = 500;
 const at = (r, deg) => [r * K * Math.cos((deg * Math.PI) / 180), r * K * Math.sin((deg * Math.PI) / 180)].map((v) => +v.toFixed(2));
@@ -59,8 +59,8 @@ export function drawWheel(t) {
   if (t.kind === 'rose') svg.append(roseCross());
   else svg.append(s('rect', { class: 'rim', x: -K, y: -K, width: 2 * K, height: 2 * K }));
   const under = s('g', { class: 'free' }), casing = s('g', { class: 'casing' }), ink = s('g', { class: 'ink' }), pen = s('circle', { class: 'pen', r: 11, visibility: 'hidden' });
-  const lift = s('g', { class: 'lift' }, casing, ink, pen);
-  svg.append(under, lift);
+  const lift = s('g', { class: 'lift' }, casing, ink, pen), halo = s('g', { class: 'halo' });
+  svg.append(under, halo, lift);
   let frame = 0;
 
   const light = (ids) => { const on = new Set(ids); for (const [id, g] of byId) g.classList.toggle('lit', on.has(id)); };
@@ -112,6 +112,15 @@ export function drawWheel(t) {
   }
   const show = (sigil) => { svg.classList.toggle('drawn', sigil.strokes.length > 0); lay(sigil); light(sigil.strokes.flatMap((x) => x.places)); };
   const clear = () => { cancelAnimationFrame(frame); pen.setAttribute('visibility', 'hidden'); casing.replaceChildren(); ink.replaceChildren(); under.replaceChildren(); light([]); svg.classList.remove('drawn'); };
+  /** Draw the ring (what setRing returned), or take it away with null. */
+  let worn = '';
+  const ring = (items) => {
+    const key = items ? items.map((g) => g.d.length + g.at.join()).join() : '';
+    if (key === worn) return;
+    worn = key;
+    halo.replaceChildren(...(items ? [s('circle', { r: RING.inner * K }), s('circle', { r: RING.outer * K }),
+      ...items.map((g, i) => s('path', { d: g.d, style: `animation-delay:${Math.round(250 + (600 * i) / items.length)}ms`, transform: `translate(${(g.at[0] * K).toFixed(2)} ${(g.at[1] * K).toFixed(2)}) rotate(${g.turn.toFixed(2)}) scale(${(g.scale * K).toFixed(5)})` }))] : []));
+  };
   const hint = (id, on) => byId.get(id)?.classList.toggle('hint', on);
-  return { svg, play, show, clear, light, hint, under, lift };
+  return { svg, play, show, clear, light, hint, ring, under, lift };
 }

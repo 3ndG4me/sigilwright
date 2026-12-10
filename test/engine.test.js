@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gematria, loadLexicon, makeSigil, nearNames, NAMES, readSigil, TEMPLATES, toHebrew, toSVG } from '../js/engine/index.js';
+import { ANGELS, gematria, loadLexicon, loadScripts, makeSigil, nearNames, NAMES, readSigil, readyFor, SCRIPTS, setRing, spellRing, TEMPLATES, toHebrew, toSVG } from '../js/engine/index.js';
 import { PRINTED } from '../js/engine/printed.js';
 import { parse, toHash } from '../js/app/route.js';
 
@@ -49,7 +49,7 @@ test('English: repeats are skipped unless asked for, and a worked example stays 
 });
 test('numbers and addresses', () => {
   assert.equal(gematria('מיכאל'), 101);
-  const a = { template: 'square-sun', q: '', he: null, mode: 'trace', words: [[6, 32], [3]], view: '3d', repeats: false };
+  const a = { template: 'square-sun', q: '', he: null, mode: 'trace', words: [[6, 32], [3]], view: '3d', repeats: false, ring: '', script: 'hebrew', color: null };
   assert.deepEqual(parse(toHash(a)), a);
   assert.doesNotThrow(() => parse('#/%E0%A4%A'));
   assert.throws(() => readSigil('rose-hebrew', [['foo', 'bar']]), /no place "foo"/);
@@ -61,4 +61,40 @@ test('everyday words give the sense a sigil is made for', () => {
     const r = toHebrew(en);
     assert.equal(r.hebrew, he, en); assert.ok(!r.certain, en);
   }
+});
+await loadScripts();
+test('the four quarters wear the Names of the pentagram ritual', () => {
+  assert.deepEqual(ANGELS[0].angels.map((a) => [a.name, a.ring]), [['Raphael', 'YHVH'], ['Michael', 'ADNI'], ['Gabriel', 'AHIH'], ['Uriel', 'AGLA']]);
+  assert.equal(readyFor('אוריאל')[0].ring, 'AGLA');
+  for (const [ring, he] of [['YHVH', 'יהוה'], ['ADNI', 'אדני'], ['AHIH', 'אהיה'], ['AGLA', 'אגלא']]) assert.equal(spellRing(ring, 'hebrew').text, he);
+});
+test('each sign has its own arrangement of the Name', () => {
+  const z = ANGELS.find((s) => s.id === 'zodiac').angels, said = z.map((a) => spellRing(a.ring, 'hebrew').text);
+  assert.equal(new Set(said).size, 12);
+  for (const x of said) assert.equal([...x].sort().join(''), [...'יהוה'].sort().join(''));
+  assert.deepEqual([said[0], said[4], said[11]], ['יהוה', 'הויה', 'ההיו']);
+});
+test('every ready-made angel draws, with its ring in every script', () => {
+  const ids = ANGELS.flatMap((s) => s.angels);
+  assert.equal(ids.length, 222); assert.deepEqual(ANGELS.find((s) => s.id === 'shem').angels.length, 72);
+  for (const a of ids) {
+    const m = makeSigil(a.template || 'rose-hebrew', a.name, { hebrew: a.he });
+    assert.equal(m.hebrew, a.he);
+    assert.ok(NAMES.some((n) => n.he === a.he), a.name);
+    for (const s of SCRIPTS) { const r = spellRing(a.ring, s.id); assert.deepEqual(r.lost, [], `${a.ring} in ${s.id}`); assert.ok(r.translation.every((t) => t.certain), a.ring); }
+    assert.ok(!/NaN|undefined/.test(toSVG(m.finished, { ring: a.ring })));
+  }
+});
+test('a ring says what was typed, in the script asked for', () => {
+  assert.equal(spellRing('אגלא', 'theban').text, 'AGLA');
+  assert.equal(spellRing('YHVH Tzabaoth, Haniel', 'malachim').words.length, 3);
+  assert.deepEqual(spellRing('Μιχαήλ', 'theban').lost.length, 6);
+  assert.equal(spellRing('Μιχαήλ', 'plain').words[0].length, 6);
+  const four = setRing(spellRing('AGLA', 'hebrew')); // read from the right, so the second letter stands on the left
+  assert.equal(four.length, 4); assert.ok(four[1].at[0] < -0.5); assert.ok(setRing(spellRing('AGLA', 'theban'))[1].at[0] > 0.5);
+  assert.throws(() => spellRing('AGLA', 'runes'));
+});
+test('a ring and a colour survive the address', () => {
+  const r = parse(toHash({ template: 'rose-hebrew', q: 'Uriel', view: '3d', ring: 'AGLA', script: 'theban', color: '#c8102e' }));
+  assert.deepEqual([r.ring, r.script, r.color, r.view], ['AGLA', 'theban', '#c8102e', '3d']);
 });
