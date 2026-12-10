@@ -13,8 +13,8 @@ async function route() {
   if (r.api) { room?.close(); room = null; await answer(r); return; }
   // The page changes a moment later, inside a view transition. The last address asked for wins.
   const swap = (build) => { const old = room; room = null; change(() => { old?.close(); if (mine === turn) build(); }); };
-  if (r.page === 'angels') {
-    if (room?.id === 'angels') { room.set(r); return; }
+  if (r.page === 'names') {
+    if (room?.id === 'names') { room.set(r); return; }
     const { gallery } = await import('./gallery.js');
     if (mine === turn) swap(() => { room = gallery(root, r); });
     return;

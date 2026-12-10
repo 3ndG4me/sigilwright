@@ -1,7 +1,7 @@
 // The panel beside the template: what a sigil says, and where that comes from.
 import { DISCLAIMER, gematria, isHebrew, LETTERS, NAMES, nearNames, readSigil, readyFor, template } from '../engine/index.js';
 import { h } from './dom.js';
-import { familyOf } from './rooms.js';
+import { familyOf, ROOMS } from './rooms.js';
 import { dictionary } from './dictionary.js';
 
 const BY_ID = Object.fromEntries(LETTERS.map((l) => [l.id, l]));
@@ -23,7 +23,7 @@ const numbers = (value, self) => {
 
 export function opening(t, go) {
   const f = familyOf(t.id);
-  return [section('Where it comes from', h('p', null, f.origin))];
+  return [section('Where it comes from', h('p', null, f.origin), ROOMS[t.id].variant ? h('p', null, ROOMS[t.id].variant) : null)];
 }
 
 /** A known angel can be finished in one step, with the Name that goes round it. */

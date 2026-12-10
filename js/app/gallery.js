@@ -1,4 +1,4 @@
-// Every angel, ready made: its sigil with the Name that goes round it, in its colour. Choose one to open it on its template.
+// The Book of Names: every ready-made sigil, its sigil with the Name that goes round it, in its colour. Choose one to open it on its template.
 import { ANGELS, loadScripts, SCRIPTS } from '../engine/index.js';
 import { h } from './dom.js';
 import { finds, picture, plain } from './picker.js';
@@ -25,7 +25,7 @@ export function gallery(root, first) {
     }));
     return { g, list, el: h('section', { class: 'group', id: `set-${g.id}` }, h('h2', null, g.name), h('p', null, g.why), list) };
   });
-  const search = h('input', { type: 'search', placeholder: 'Find an angel, a sign or a planet', 'aria-label': 'Find an angel', autocomplete: 'off', spellcheck: 'false', oninput: () => { clearTimeout(wait); wait = setTimeout(() => set({ ...st, q: search.value }), 150); } });
+  const search = h('input', { type: 'search', placeholder: 'Find a name, a sign or a planet', 'aria-label': 'Find a name', autocomplete: 'off', spellcheck: 'false', oninput: () => { clearTimeout(wait); wait = setTimeout(() => set({ ...st, q: search.value }), 150); } });
   const choice = (label, items, key) => { const x = h('select', { 'aria-label': label, onchange: () => set({ ...st, [key]: x.value }) }, items.map(([v, n]) => h('option', { value: v }, n))); return h('label', { class: 'pickone' }, h('span', null, label), x); };
   const letters = choice('Ring letters', SCRIPTS.filter((s) => s.id !== 'plain').map((s) => [s.id, s.name]), 'script'), rose = choice('Rose', [['rose-hebrew', 'Hebrew'], ['rose-english', 'English']], 'on');
   const none = h('p', { class: 'lead', hidden: true }), jump = h('nav', { class: 'jump', 'aria-label': 'Sets' }, groups.map(({ g, el }) => h('button', { type: 'button', onclick: () => el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, short[g.id])));
@@ -34,16 +34,16 @@ export function gallery(root, first) {
     st = { ...st, ...next };
     const o = new URLSearchParams();
     if (st.q.trim()) o.set('q', st.q.trim()); if (st.script !== 'hebrew') o.set('script', st.script); if (st.on !== 'rose-hebrew') o.set('on', st.on);
-    const hash = `#/angels${[...o].length ? `?${o}` : ''}`;
+    const hash = `#/names${[...o].length ? `?${o}` : ''}`;
     if (hash !== location.hash) history.replaceState(null, '', hash);
     if (search.value !== st.q && document.activeElement !== search) search.value = st.q;
     letters.lastChild.value = st.script; rose.lastChild.value = st.on;
     let any = 0;
     for (const t of tiles.values()) { t.li.hidden = !finds(t.find, st.q); any += !t.li.hidden; t.link.href = href(t.a); if (t.near) draw(t); }
     for (const { el, list } of groups) el.hidden = ![...list.children].some((li) => !li.hidden);
-    none.hidden = any > 0; none.textContent = any ? '' : `No angel here matches “${st.q.trim()}”. Any name can still be typed on the Rose.`;
+    none.hidden = any > 0; none.textContent = any ? '' : `Nothing here matches “${st.q.trim()}”. Any name can still be typed on the Rose.`;
   }
   document.title = `${READY} · Sigilwright`;
   loadScripts().then(() => { root.replaceChildren(page); scrollTo(0, gallery.at || 0); set(st); });
-  return { id: 'angels', set: (r) => set(r), refresh() {}, close() { gallery.at = scrollY; seen.disconnect(); } };
+  return { id: 'names', set: (r) => set(r), refresh() {}, close() { gallery.at = scrollY; seen.disconnect(); } };
 }

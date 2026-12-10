@@ -14,5 +14,5 @@
 - Donald Michael Kraig, *Modern Magick* (1988): the Rose with its letters in English.
 - Heinrich Cornelius Agrippa, *De occulta philosophia* (1533): the seven squares, and the Hebrew of the Moon's names.
 - Jacques Sesiano, *Magic Squares* (2019): the history of the planetary squares.
-- Israel Regardie, *How to Make and Use Talismans* (1972): names of God and of angels written round the margin of a talisman.
+- Israel Regardie, *How to Make and Use Talismans* (1972): the Rose as the English version has it, and names of God and of angels written round the margin of a talisman.
 - Aleister Crowley, *Liber 777*: the letters' attributions, some divine names, and the angels of the planets, signs, houses, decans and triplicities (pp. 26, 31).

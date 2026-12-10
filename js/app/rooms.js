@@ -1,12 +1,12 @@
 /** What the ready-made sigils are called, everywhere. */
-export const READY = 'Ready-made angels';
+export const READY = 'Book of Names';
 // Every template has its own room: the colours its source gives it, carried to the whole screen.
 const planet = (name, sign, bg, ink, lit) => ({ name, sign: sign + String.fromCharCode(0xfe0e), bg, ink, sigil: ink, lit, line: ink });
 const pale = 'rgba(255,255,255,.22)', glare = 'rgba(255,255,255,.5)';
 const rose = { name: 'Rose Cross', bg: '#070709', ink: '#f3efe6', line: '#17171b', sigil: '#ffffff', lit: '#2a2a31' };
 export const ROOMS = {
-  'rose-hebrew': { ...rose, about: 'Twenty-two petals, one for each Hebrew letter. Type in English and it is put into Hebrew.' },
-  'rose-english': { ...rose, about: 'The same Rose lettered in English, so a word goes straight onto the petals.' },
+  'rose-hebrew': { ...rose, variant: 'This is the Rose as the Order’s own text lays it out: Regardie, The Golden Dawn, pp. 310–313, traced by the rules on pp. 482–485.', about: 'Twenty-two petals, one for each Hebrew letter. Type in English and it is put into Hebrew.' },
+  'rose-english': { ...rose, variant: 'This is the Rose as Regardie draws it in How to Make and Use Talismans (1972), where Kaph and Tau trade places, with the petals lettered in English as in Donald Michael Kraig’s Modern Magick (1988), Lesson Seven.', about: 'The same Rose lettered in English, so a word goes straight onto the petals.' },
   'square-saturn': planet('Saturn', '♄', '#0c0c0e', '#ece8dd', pale),
   'square-jupiter': planet('Jupiter', '♃', '#6a28d2', '#ffffff', pale),
   'square-mars': planet('Mars', '♂', '#cf1b16', '#ffffff', pale),

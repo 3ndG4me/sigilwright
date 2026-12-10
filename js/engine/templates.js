@@ -93,7 +93,7 @@ export const TEMPLATES = [
   { id: 'rose-hebrew', kind: 'rose', family: 'rose', variant: 'Hebrew', name: 'Rose Cross in Hebrew', script: 'hebrew', rules: 'golden-dawn', places: gdPlaces, centre: 0.28, color: '#ffcf33',
     source: 'Regardie, The Golden Dawn, Diagram 20, p. 313; pp. 482–485', spell: spellHebrew },
   { id: 'rose-english', kind: 'rose', family: 'rose', variant: 'English', name: 'Rose Cross in English', script: 'english', rules: 'plain', places: enPlaces, centre: 0.28, color: '#ffcf33',
-    source: 'Kraig, Modern Magick, Lesson Seven', spell: spellEnglish },
+    source: 'Regardie, How to Make and Use Talismans (the Rose as drawn); Kraig, Modern Magick, Lesson Seven (the English letters)', spell: spellEnglish },
   square('saturn', 'Saturn', '#1b1a17'), square('jupiter', 'Jupiter', '#9a4dff'), square('mars', 'Mars', '#e3261f'), square('sun', 'the Sun', '#ff8c1a'),
   square('venus', 'Venus', '#00b36b'), square('mercury', 'Mercury', '#ffd21f'), square('moon', 'the Moon', '#2a5cff'),
 ];

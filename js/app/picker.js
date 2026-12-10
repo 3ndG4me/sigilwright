@@ -47,7 +47,7 @@ export function picker(t, pick, go) {
   }
   const label = h('span', null, 'Begin with'), about = h('p', { class: 'lead' }, ROOMS[t.id].about);
   const words = h('div', { class: 'picks' }, TRY[t.id].map((w) => h('button', { class: 'pick', type: 'button', onclick: () => go({ q: w }) }, h('b', null, w))));
-  const box = h('details', { class: 'begin' }, h('summary', null, label), words, search, none, h('div', { class: 'sets' }, groups.map((g) => g.el)), h('a', { class: 'all', href: '#/angels' }, `See them all: ${READY}`));
+  const box = h('details', { class: 'begin' }, h('summary', null, label), words, search, none, h('div', { class: 'sets' }, groups.map((g) => g.el)), h('a', { class: 'all', href: '#/names' }, `Open the ${READY}`));
   sift();
   let was = null;
   return {
