@@ -31,9 +31,24 @@ def keys():
     return [k for k, _ in ks.most_common()]
 
 
+def with_subpage():
+    """Words whose translation tables are on a page of their own: those that use the template that points there."""
+    out, more = [], {}
+    while True:
+        d = ask(dict(list="embeddedin", eititle="Template:see translation subpage", einamespace=0, eilimit=500, **more))
+        out += [p["title"] for p in d["query"]["embeddedin"]]
+        more = {k: v for k, v in d.get("continue", {}).items() if k != "continue"}
+        if not more:
+            return out
+        time.sleep(5)
+
+
 def get(titles):
-    q = urllib.parse.urlencode(dict(action="query", prop="revisions", rvprop="content", rvslots="main", format="json",
-                                    formatversion=2, maxlag=5, titles="|".join(titles)))
+    return ask(dict(prop="revisions", rvprop="content", rvslots="main", titles="|".join(titles)))
+
+
+def ask(params):
+    q = urllib.parse.urlencode(dict(action="query", format="json", formatversion=2, maxlag=5, **params))
     r = urllib.request.Request("https://en.wiktionary.org/w/api.php", data=q.encode(), headers={"User-Agent": UA})
     for k in range(6):
         try:
@@ -83,7 +98,8 @@ def main():
             json.dump(done, open(OUT, "w"), ensure_ascii=False); json.dump(seen, open(SUB, "w")); print(i, flush=True)
         time.sleep(5)
     json.dump(done, open(OUT, "w"), ensure_ascii=False); json.dump(seen, open(SUB, "w"))
-    sub = [k for k, v in seen.items() if v]
+    sub = [k for k in with_subpage() if k in done]
+    print(len(sub), "subpages", flush=True)
     for i in range(0, len(sub), 25):
         chunk = sub[i:i + 25]
         for p in get([k + "/translations" for k in chunk])["query"]["pages"]:

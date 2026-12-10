@@ -25,11 +25,12 @@ for he, en, g in [("אהיה", "Eheieh|Ehyeh|AHIH", "Divine name of Kether"), ("
                   ("אראלים", "Aralim", "Choir of angels of Binah"), ("חשמלים", "Chashmalim", "Choir of angels of Chesed"), ("שרפים", "Seraphim", "Choir of angels of Geburah"),
                   ("מלכים", "Melekim|Malakim", "Choir of angels of Tiphareth"), ("אלהים", "Elohim", "Choir of angels of Netzach; a divine name"), ("בני אלהים", "Beni Elohim", "Choir of angels of Hod"),
                   ("כרובים", "Kerubim|Cherubim", "Choir of angels of Yesod"), ("אשים", "Ashim", "Choir of angels of Malkuth")]:
-    add(he, en, g, 64)
-add("שדי אל חי", "Shaddai El Chai", "Divine name of Yesod and of Air", 80)
-add("אדני", "Adonai|ADNI", "Lord; the LBRP's name of the South", "Crowley, Liber 777, col. V")
-add("אגלא", "Agla|AGLA", "The LBRP's name of the North", "Crowley, Liber 777, col. V")
-add("אראריתא", "Ararita", "The seven-lettered name of the Hexagram ritual", "Regardie, The Golden Dawn, hexagram diagrams")
+    both = en in ("Raphael", "Michael|Mikael", "Gabriel")  # the element is on p. 80
+    add(he, en, g, "Crowley, Liber 777, col. V" if he == "יהוה" else "Regardie, The Golden Dawn, pp. 64, 80" if both else 64)
+add("שדי אל חי", "Shaddai El Chai", "Divine name of Yesod and of Air", "Regardie, The Golden Dawn, pp. 64, 80")
+add("אדני", "Adonai|ADNI", "Lord; the LBRP's name of the South", "Crowley, Liber 777, col. V; Regardie, The Golden Dawn, p. 53")
+add("אגלא", "Agla|AGLA", "The LBRP's name of the North", "Crowley, Liber 777, col. V; Regardie, The Golden Dawn, p. 53")
+add("אראריתא", "Ararita", "The seven-lettered name of the Hexagram ritual", "Regardie, The Golden Dawn, pp. 288–290")
 add("יהשוה", "Yeheshuah|Yeheshua", "The Pentagrammaton, name of Spirit", "Crowley, Liber 777, col. V")
 for he, en, g, m in [("ארץ", "Aretz", "Earth", "earth"), ("אש", "Asch|Ash", "Fire", "fire"), ("מים", "Maim|Mayim", "Water", "water"),
                      ("צפון", "Tzaphon", "North", "north"), ("מזרח", "Mizrach", "East", "east"), ("מערב", "Maarab", "West", "west"), ("דרום", "Darom", "South", "south"),
@@ -50,8 +51,10 @@ for p, he, en, g, e in [("saturn", "זאזל", "Zazel", "Spirit of Saturn", "O")
                         ("moon", "מלכא בתרשיתים עד ברוח שחקים", "Malkah be Tarshisim ve-ad Ruachoth Schechalim|Malcah Betarshisim ve-ad Ruachoth ha-Schechalim", "Intelligence of the Intelligences of the Moon", "OOOTO")]:
     add(he, en, g, GD + "65; sigil, pp. 498–502", (), {f"square-{p}": e})
     N[-1]["template"] = f"square-{p}"
-    if p == "moon" and " " in he:
+    if p == "moon":  # p. 65 leaves out Chashmodai and prints the two long names with misreadings
         N[-1]["source"] = "Hebrew: Agrippa, 1533, used to supplement the Golden Dawn; sigil: " + GD + "502"
+    if en == "Beni Seraphim":  # named on p. 500 in English only; the two words are on p. 64
+        N[-1]["source"] = "Hebrew: Beni and Seraphim, each as printed in " + GD + "64; sigil: p. 500"
 page = open(os.path.join(sys.argv[1], "wiki/esoteric/ceremonial_magick/rituals/modern/shem_operation/echols_angels_and_archangels.md"), encoding="utf-8").read()
 shem = re.findall(r"(?m)^\| (\d+) \| ([א-ת]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|", page)
 assert len(shem) == 72, len(shem)
