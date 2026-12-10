@@ -1,7 +1,7 @@
 // The sigil as a solid metal line above its template. Drag to turn it.
 import * as T from '../../vendor/three.js';
 import { still } from './dom.js';
-import { labelSize, ROSE_CROSS } from './wheel.js';
+import { labelSize, labelTilt, ROSE_CROSS } from './wheel.js';
 import { solidParts } from './solid.js';
 
 function paint(t, room) { // the template as a picture for the plate
@@ -19,7 +19,7 @@ function paint(t, room) { // the template as a picture for the plate
     x.stroke();
     x.fillStyle = p.ink || room.ink;
     x.font = `${p.ink ? 700 : 500} ${(labelSize(p) / 500) * R}px "Frank Ruhl Libre", serif`;
-    x.fillText(p.label, p.at[0] * R, p.at[1] * R + R * 0.008);
+    x.save(); x.translate(p.at[0] * R, p.at[1] * R); x.rotate((labelTilt(p) * Math.PI) / 180); x.fillText(p.label, 0, R * 0.008); x.restore();
   }
   if (t.kind === 'rose') {
     const k = R / 250, poly = (a, f) => { x.beginPath(); for (let i = 0; i < a.length; i += 2) x.lineTo(a[i] * k, a[i + 1] * k); x.closePath(); x.fillStyle = f; x.fill(); }, dot = (a, b, r, f) => { x.beginPath(); x.arc(a * k, b * k, r * k, 0, 7); x.fillStyle = f; x.fill(); };

@@ -7,12 +7,27 @@ export function sector({ r0, r1, angle, span }) {
   const a = angle - span / 2, b = angle + span / 2, big = span > 180 ? 1 : 0;
   return `M${at(r1, a)}A${r1 * K},${r1 * K} 0 ${big} 1 ${at(r1, b)}L${at(r0, b)}A${r0 * K},${r0 * K} 0 ${big} 0 ${at(r0, a)}Z`;
 }
-/** The largest type that stays inside the place: upright text in a side petal has only the ring's thickness to sit in. */
+/** A petal's bearing in degrees, clockwise from the top. */
+const bearing = (p) => (Math.atan2(p.at[0], -p.at[1]) * 180) / Math.PI;
+/** How far a petal's letters lean, in degrees: several letters follow the petal near the top and foot, and stand upright at the sides. */
+export function labelTilt(p) {
+  if (p.size || p.label.length < 2) return 0;
+  const lean = ((((bearing(p) + 90) % 180) + 180) % 180) - 90;
+  return Math.abs(lean) > 62 ? 0 : lean;
+}
+/** The largest type that stays wholly inside the place, with a little air at the edges. */
 export function labelSize(p) {
   if (p.size) return p.size * K * 0.36;
-  const thick = (p.r1 - p.r0) * K, arc = (((p.r0 + p.r1) / 2) * K * p.span * Math.PI) / 180, a = (p.angle * Math.PI) / 180;
-  const room = p.label.length < 2 ? arc : Math.min(arc, Math.hypot(thick * Math.cos(a), arc * Math.sin(a)));
-  return Math.min(thick * 0.46, (room * 0.84) / Math.max(1.4, p.label.length * 0.5));
+  const rad = Math.PI / 180, thick = (p.r1 - p.r0) * K, mid = ((p.r0 + p.r1) / 2) * K, air = thick * 0.07, turn = (bearing(p) - labelTilt(p)) * rad, half = (p.span * rad) / 2;
+  const wide = [...p.label].reduce((w, c) => w + (', ijI'.includes(c) ? 0.3 : /[a-z]/.test(c) ? 0.56 : 0.7), 0) / 2;
+  const edge = [-1, -0.5, 0, 0.5, 1].flatMap((u) => [[u, 1], [u, -1], [1, u], [-1, u]]);
+  const fits = (fs) => edge.every(([i, j]) => {
+    const x = Math.sin(turn) * mid + i * wide * fs, y = Math.cos(turn) * mid + j * 0.35 * fs, r = Math.hypot(x, y), off = Math.atan2(x, y) - turn;
+    return r > p.r0 * K + air && r < p.r1 * K - air && (half - Math.abs(Math.atan2(Math.sin(off), Math.cos(off)))) * r > air;
+  });
+  let fs = thick * 0.46;
+  while (fs > 6 && !fits(fs)) fs *= 0.97;
+  return fs;
 }
 
 /** The Rose Cross at the centre of the Golden Dawn's Rose, in its own proportions (petal radius 250). */
@@ -36,7 +51,7 @@ export function drawWheel(t) {
   for (const p of t.places) {
     const half = (p.size || 0) * K / 2, x = p.at[0] * K, y = p.at[1] * K;
     const cell = p.size ? s('rect', { class: 'cell', x: x - half, y: y - half, width: half * 2, height: half * 2 }) : s('path', { class: 'cell', d: sector(p), fill: p.fill });
-    const g = s('g', { class: 'place', 'data-id': p.id }, cell, s('text', { x, y, 'font-size': labelSize(p).toFixed(1), fill: p.ink, dy: '.34em' }, p.label));
+    const g = s('g', { class: 'place', 'data-id': p.id }, cell, s('text', { x, y, 'font-size': labelSize(p).toFixed(1), fill: p.ink, dy: '.34em', ...(labelTilt(p) ? { transform: `rotate(${labelTilt(p).toFixed(1)} ${x} ${y})` } : {}) }, p.label));
     byId.set(p.id, g);
     places.append(g);
   }

@@ -55,3 +55,10 @@ test('numbers and addresses', () => {
   assert.throws(() => readSigil('rose-hebrew', [['foo', 'bar']]), /no place "foo"/);
   assert.throws(() => makeSigil(undefined, 'x'), /No template/);
 });
+
+test('everyday words give the sense a sigil is made for', () => {
+  for (const [en, he] of [['love', 'אהבה'], ['home', 'בית'], ['will', 'רצון'], ['heal', 'ריפא'], ['release', 'שחרור'], ['safe', 'בטוח'], ['dragon', 'דרקון'], ['protection', 'הגנה']]) {
+    const r = toHebrew(en);
+    assert.equal(r.hebrew, he, en); assert.ok(!r.certain, en);
+  }
+});

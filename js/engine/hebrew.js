@@ -80,8 +80,8 @@ function one(w) {
     return out;
   }
   if (r) {
-    const options = r.hit.map(([hebrew, meaning, sound]) => ({ hebrew, meaning, sound }));
-    return { input: w, ...options[0], method: 'dictionary', source: 'Wiktionary', from: r.from, options: options.slice(1) };
+    const options = r.hit.map(([hebrew, meaning, sound, source = 'Wiktionary']) => ({ hebrew, meaning, sound, source }));
+    return { input: w, ...options[0], method: 'dictionary', from: r.from, options: options.slice(1) };
   }
   return { input: w, hebrew: bySound(w), method: 'sound', meaning: 'spelled by sound', source: 'letter powers: Regardie, The Golden Dawn, p. 52' };
 }
@@ -120,5 +120,5 @@ export function toHebrew(input) {
   }
   return { input, hebrew: parts.map((p) => p.hebrew).join(' '), parts, dropped, certain: parts.every((p) => p.method === 'sourced') };
 }
-export const DISCLAIMER = 'English and Hebrew rarely match one to one. This is the closest word in the dictionary we use (Wiktionary), with the traditional spelling wherever a source gives one. Use it to create freely; for the most exact sigil, type the Hebrew yourself.';
+export const DISCLAIMER = 'English and Hebrew rarely match one to one. This is the closest word in the dictionary we use (built from Wiktionary), with the traditional spelling wherever a source gives one. Use it to create freely; for the most exact sigil, type the Hebrew yourself.';
 export { NAMES, byName as NAME_INDEX, key as nameKey, BY_ID };

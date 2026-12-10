@@ -9,7 +9,7 @@ BAD = {"vulgar", "slang", "offensive", "derogatory", "obsolete", "archaic", "for
        "nonstandard", "misspelling", "childish", "euphemistic", "ethnic", "slur", "historical", "informal", "pejorative", "dialectal"}
 BADSENSE = re.compile(r"(?i)\b(vulgar|slang|obsolete|archaic|offensive|derogatory|sexual intercourse|coitus|penis|ejaculat|orgasm|copulate|genital|informal|colloquial|dated|rare|euphemis)")
 # a sigil names a thing or an idea, so the noun comes before the verb where English uses one word for both
-POS = {"noun": 0, "adj": .3, "verb": 1.2, "name": .8, "num": .5, "adv": .6, "intj": .8, "prep": 1, "pron": 1}
+POS = {"noun": 0, "adj": .9, "verb": 4, "name": .8, "num": .5, "adv": .6, "intj": .8, "prep": 1, "pron": 1}
 clean = lambda s: NIQ.sub("", s).replace("־", " ").strip()  # noqa: E731
 ok = lambda h: re.fullmatch(r"[א-ת][א-ת '\"-]*", h) and len(h.split()) <= 3  # noqa: E731
 
@@ -24,7 +24,7 @@ def keys(gloss):
 
 
 back = collections.defaultdict(dict)  # english -> hebrew -> (score, gloss, translit)
-verbs, others = set(), set()
+verbs, others, nouns = set(), set(), set()
 bad_he = collections.defaultdict(lambda: [0, 0])
 for line in open(os.path.join(C, "he.jsonl"), encoding="utf-8"):
     d = json.loads(line)
@@ -48,10 +48,18 @@ for line in open(os.path.join(C, "he.jsonl"), encoding="utf-8"):
             verbs.add(h)
         else:
             others.add(h)
+        if pos in ("noun", "name", "num"):
+            nouns.add(h)
 try:
     T = json.load(open(os.path.join(C, "translations.json")))
 except FileNotFoundError:
     T = {}
+# Where a word's commonest sense is not the one a sigil is made for. Each choice is a match Wiktionary itself gives.
+PREFER = json.load(open(os.path.join(ROOT, "tools", "prefer.json")))
+try:
+    TITLES = json.load(open(os.path.join(C, "titles.json")))
+except FileNotFoundError:
+    TITLES = {}
 out, tables = {}, 0
 for w in sorted(set(T) | set(back)):
     if not re.fullmatch(r"[a-z][a-z' -]*", w) or (len(w) == 1):
@@ -68,7 +76,7 @@ for w in sorted(set(T) | set(back)):
             b = back.get(w, {}).get(h)
             if sense.startswith("-"):
                 sense = b[1] if b else ""
-            sc = n + .6 * j + .8 * (" " in h) + 1.5 * (h in verbs and h not in others) - (1.6 - min(b[0], 1.6) if b else 0)
+            sc = n + .6 * j + .8 * (" " in h) + 4 * (h in verbs and h not in others) + .9 * (h in others and h not in nouns) - (1.6 - min(b[0], 1.6) if b else 0)
             if h not in c or sc < c[h][0]:
                 c[h] = (sc, sense, tr)
         n += 1
@@ -77,15 +85,21 @@ for w in sorted(set(T) | set(back)):
         if h not in c:
             c[h] = (sc + (4 if c else 0), gl, tr)
     if c:
-        best = sorted(c.items(), key=lambda kv: kv[1][0])[:6]
+        if w in PREFER:
+            assert PREFER[w] in c, (w, PREFER[w], list(c))
+        best = sorted(c.items(), key=lambda kv: (kv[0] != PREFER.get(w), kv[1][0]))[:6]
         cut = lambda s: s if len(s) <= 90 else s[:88].rsplit(" ", 1)[0] + " …"  # noqa: E731
         out[w] = [[h.replace('"', "").replace("'", ""), cut(re.sub(r"'{2,}|\{\{.*?\}\}", "", s)), tr] for h, (_, s, tr) in best]
+for w, (h, gl) in TITLES.items():  # words Wiktionary gives no Hebrew for: the title of the matching Hebrew Wikipedia article
+    h = clean(h)
+    if w not in out and ok(h) and not re.search(r"(?i)\b(film|album|song|band|company|town|city|village|surname|given name|magazine|novel|series|game|singer|brand|topics|disambiguation)\b", gl):
+        out[w] = [[h, gl or w, "", "Wikipedia"]]
 for old, new in (("magick", "magic"), ("magickal", "magical")):  # spellings the sources use and the dictionary does not
     if new in out:
         out.setdefault(old, out[new])
 p = os.path.join(ROOT, "js", "engine", "lexicon.js")
 with open(p, "w", encoding="utf-8") as f:
-    f.write("// Built by tools/build_lexicon.py from Wiktionary (CC BY-SA 4.0; https://en.wiktionary.org). See THIRD_PARTY.md.\nexport default {\n")
+    f.write("// Built by tools/build_lexicon.py from Wiktionary and, for a few words, Wikipedia (CC BY-SA 4.0). See THIRD_PARTY.md.\nexport default {\n")
     f.write(",\n".join(json.dumps(k, ensure_ascii=False) + ":" + json.dumps(v, ensure_ascii=False, separators=(",", ":")) for k, v in out.items()))
     f.write("\n};\n")
 print(len(out), "words,", tables, "from translation tables,", os.path.getsize(p) // 1024, "KB")

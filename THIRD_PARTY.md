@@ -2,7 +2,7 @@
 
 | What | Where | Licence |
 |---|---|---|
-| English-Hebrew dictionary, from [Wiktionary](https://en.wiktionary.org) and its [Kaikki](https://kaikki.org/dictionary/Hebrew/) extract; reordered and shortened | `js/engine/lexicon.js` | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). That file stays under this licence. |
+| English-Hebrew dictionary, from [Wiktionary](https://en.wiktionary.org) and its [Kaikki](https://kaikki.org/dictionary/Hebrew/) extract, and, for words it lacks, article titles from [Hebrew Wikipedia](https://he.wikipedia.org); reordered and shortened | `js/engine/lexicon.js` | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). That file stays under this licence. |
 | [three.js](https://threejs.org) 0.187.0, bundled from `tools/three_entry.js` | `vendor/three.js` | MIT, `vendor/three-LICENSE.txt` |
 | [Frank Ruhl Libre](https://github.com/fontef/frankruhllibre) | `fonts/FrankRuhlLibre.woff2` | SIL Open Font License 1.1, `fonts/OFL.txt` |
 
