@@ -1,7 +1,7 @@
 // The way in: two doors, each with its template drawing on its own and its versions close at hand.
 import { makeSigil, template } from '../engine/index.js';
 import { h, still } from './dom.js';
-import { enter, FAMILIES, ROOMS, TRY } from './rooms.js';
+import { enter, FAMILIES, READY, ROOMS, TRY } from './rooms.js';
 import { drawWheel } from './wheel.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,7 +39,7 @@ export function chooser(root) {
     return door;
   });
   root.replaceChildren(h('div', { class: 'chooser' },
-    h('header', { class: 'title' }, h('h1', null, 'Sigilwright'), h('p', null, 'Choose a template. Type a word to get its sigil, or trace a line and read what it says.'), h('a', { class: 'ready', href: '#/angels' }, 'Ready-made angels')),
+    h('header', { class: 'title' }, h('h1', null, 'Sigilwright'), h('p', null, 'Choose a template. Type a word to get its sigil, or trace a line and read what it says.'), h('a', { class: 'ready', href: '#/angels' }, READY)),
     h('div', { class: 'doors' }, ...doors)));
   document.title = 'Sigilwright';
 }

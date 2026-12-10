@@ -26,6 +26,8 @@ They are the same template, with one difference: K and Th trade petals in the En
 
 A finished sigil can wear a ring of words, as talismans traditionally do. The ring can be lettered in Hebrew, Theban, Celestial, Malachim, Passing the River, the Alphabet of the Magi, Enochian, or exactly as you type it (Latin, Greek or Hebrew). Scripts that stand for Hebrew letters use the Hebrew spelling of what you type.
 
+The 3D print file (STL) comes two ways: only the sigil, circles and letters, as modelled, or all of it in relief on a solid disc.
+
 `#/angels` holds 222 angels ready made, each ringed with the Name a source pairs it with: AGLA round Uriel, ADNI round Michael, the sign's arrangement of YHVH round the angels of the zodiac. Each set says where its pairing is printed.
 
 ## English into Hebrew

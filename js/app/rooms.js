@@ -1,17 +1,19 @@
+/** What the ready-made sigils are called, everywhere. */
+export const READY = 'Ready-made angels';
 // Every template has its own room: the colours its source gives it, carried to the whole screen.
-const planet = (name, sign, bg, ink, lit, metal) => ({ name, sign: sign + String.fromCharCode(0xfe0e), bg, ink, sigil: ink, lit, metal, line: ink });
+const planet = (name, sign, bg, ink, lit) => ({ name, sign: sign + String.fromCharCode(0xfe0e), bg, ink, sigil: ink, lit, line: ink });
 const pale = 'rgba(255,255,255,.22)', glare = 'rgba(255,255,255,.5)';
-const rose = { name: 'Rose Cross', bg: '#070709', ink: '#f3efe6', line: '#17171b', sigil: '#ffffff', lit: '#2a2a31', metal: '#ffc93c' };
+const rose = { name: 'Rose Cross', bg: '#070709', ink: '#f3efe6', line: '#17171b', sigil: '#ffffff', lit: '#2a2a31' };
 export const ROOMS = {
   'rose-hebrew': { ...rose, about: 'Twenty-two petals, one for each Hebrew letter. Type in English and it is put into Hebrew.' },
   'rose-english': { ...rose, about: 'The same Rose lettered in English, so a word goes straight onto the petals.' },
-  'square-saturn': planet('Saturn', '♄', '#0c0c0e', '#ece8dd', pale, '#9b9ba3'),
-  'square-jupiter': planet('Jupiter', '♃', '#6a28d2', '#ffffff', pale, '#c7d0e0'),
-  'square-mars': planet('Mars', '♂', '#cf1b16', '#ffffff', pale, '#d8d4d0'),
-  'square-sun': planet('Sun', '☉', '#ff8c1a', '#1c0d00', glare, '#5a2c0a'),
-  'square-venus': planet('Venus', '♀', '#00a962', '#00160c', glare, '#ffc9a3'),
-  'square-mercury': planet('Mercury', '☿', '#ffd21f', '#1b1600', glare, '#43454f'),
-  'square-moon': planet('Moon', '☽', '#2250e6', '#ffffff', pale, '#e8edf6'),
+  'square-saturn': planet('Saturn', '♄', '#0c0c0e', '#ece8dd', pale),
+  'square-jupiter': planet('Jupiter', '♃', '#6a28d2', '#ffffff', pale),
+  'square-mars': planet('Mars', '♂', '#cf1b16', '#ffffff', pale),
+  'square-sun': planet('Sun', '☉', '#ff8c1a', '#1c0d00', glare),
+  'square-venus': planet('Venus', '♀', '#00a962', '#00160c', glare),
+  'square-mercury': planet('Mercury', '☿', '#ffd21f', '#1b1600', glare),
+  'square-moon': planet('Moon', '☽', '#2250e6', '#ffffff', pale),
 };
 for (const [k, r] of Object.entries(ROOMS)) if (k.startsWith('square-')) r.about = 'Each letter becomes a number on the planet’s magic square.';
 /** The two templates, and the versions of each. */

@@ -56,12 +56,12 @@ export function finisher(t, get, go) {
   words.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(() => go({ ring: words.value, auto: false }), 260); });
   function update() {
     const { st, made } = get(), text = st.mode === 'type' ? st.q : '', list = ringsFor(t, made, text), mine = list.find((x) => x.color);
-    const colours = [[null, 'Natural'], ...(mine ? [[mine.color, `${mine.hue}, for ${mine.why}`]] : []), ...SWATCHES.filter(([c]) => c !== mine?.color)];
+    const colours = [[null, 'Plain'], ...(mine ? [[mine.color, `${mine.hue}, for ${mine.why}`]] : []), ...SWATCHES.filter(([c]) => c !== mine?.color && !(c === '#f3efe6' && room.sigil === '#ffffff'))];
     const named = colours.find(([c]) => c === (st.color || null));
-    dots.replaceChildren(...colours.map(([c, name]) => h('button', { type: 'button', class: c ? 'dot' : 'dot natural', style: `--c:${c || room.sigil};--m:${room.metal}`, title: name, 'aria-label': name, 'aria-pressed': String((st.color || null) === c), onclick: () => go({ color: c }) })),
+    dots.replaceChildren(...colours.map(([c, name]) => h('button', { type: 'button', class: 'dot', style: `--c:${c || room.sigil}`, title: name, 'aria-label': name, 'aria-pressed': String((st.color || null) === c), onclick: () => go({ color: c }) })),
       h('label', { class: 'dot any', title: 'Any colour', 'data-on': named ? null : '' , style: `--c:${st.color || '#888888'}` }, own));
     if (st.color) own.value = st.color;
-    hue.textContent = named ? (named[0] ? named[1] : 'Natural: this template’s own colours') : st.color;
+    hue.textContent = named ? (named[0] ? named[1] : 'Plain: this template’s own colour') : st.color;
     const on = (st.ring || '').trim().toLowerCase();
     rings.replaceChildren(h('button', { class: 'pick', type: 'button', 'aria-pressed': String(!on), onclick: () => go({ ring: '', auto: false }) }, h('b', null, 'None')),
       ...list.map((x) => h('button', { class: 'pick', type: 'button', 'aria-pressed': String(on === x.ring.toLowerCase()), onclick: () => go({ ring: x.ring, auto: !!x.auto, ...(x.color && !st.color ? { color: x.color } : {}) }) }, h('b', null, x.ring), h('span', null, x.why))));

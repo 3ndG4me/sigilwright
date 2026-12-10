@@ -7,6 +7,7 @@ import { drawWheel, K } from './wheel.js';
 import { opening, traced, typed } from './reading.js';
 import { traceOn } from './trace_input.js';
 import { toHash } from './route.js';
+import { picker } from './picker.js';
 import { finisher, groundFor, makeRing, ringsFor } from './finish.js';
 
 const switcher = (label, items, onpick) => {
@@ -20,7 +21,7 @@ export function stage(root, t, first) {
   const take = (r) => ({ ...r, template: t.id, words: known(r.words) ? r.words.map((w) => [...w]) : [], lost: !known(r.words) });
   let st = { ...take(first), auto: true }, made = null, scripts = false, hand = null, solid = null, timer = 0, run = 0, cursor = null;
   const wheel = drawWheel(t), thing = t.kind === 'square' ? 'square' : 'Rose';
-  const board = h('div', { class: 'board' }, wheel.svg), says = h('div', { class: 'says' }), touches = finisher(t, () => ({ st, made }), (x) => finish(x)), reading = h('aside', { class: 'reading', 'aria-label': 'Reading' }, touches.el, says);
+  const board = h('div', { class: 'board' }, wheel.svg), says = h('div', { class: 'says' }), touches = finisher(t, () => ({ st, made }), (x) => finish(x)), begin = picker(t, choose, (x) => go(x)), reading = h('aside', { class: 'reading', 'aria-label': 'Reading' }, begin.el, touches.el, says);
   const input = h('input', { type: 'text', id: 'word', dir: 'auto', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', placeholder: 'Type a word or a name' });
   const modes = switcher('How to make the sigil', [['type', 'Type'], ['trace', 'Trace']], (mode) => go({ mode }));
   const views = switcher('View', [['template', [h('span', { class: 'wide' }, 'On the '), h('span', { class: 'cap' }, thing)]], ['sigil', 'Sigil'], ['3d', '3D']], (view) => go({ view }));
@@ -41,7 +42,11 @@ export function stage(root, t, first) {
   function look() {
     const ring = scripts && st.ring ? makeRing(st).items : null, key = `${st.ring}|${st.script}`;
     if (look.made !== made || look.key !== key || look.had !== !!ring) Object.assign(look, { made, key, had: !!ring, value: { ring, sigil: ring ? scaled(made.finished, ringScale(made.finished)) : made.finished } });
-    return { ...look.value, color: st.color || ROOMS[t.id].metal };
+    return { ...look.value, color: st.color || ROOMS[t.id].sigil };
+  }
+  /** Take a ready-made sigil, with its ring and colour, in the view and the letters already in use. */
+  function choose(a, on) {
+    location.hash = toHash({ template: on, q: a.name, he: on === 'rose-english' ? null : a.he, view: st.view, ring: a.ring, script: st.script, color: a.color });
   }
   async function finish(next) {
     st = { ...st, ...next };
@@ -91,6 +96,7 @@ export function stage(root, t, first) {
     undo.disabled = wipe.disabled = !st.words.length; gap.disabled = !st.words.at(-1)?.length;
     if (input.value !== st.q) input.value = st.q;
     if (!touched) read(replay);
+    begin.update(!made && st.mode === 'type');
     touches.el.hidden = view === 'template';
     if (view !== 'template') {
       if (!scripts) { await loadScripts(); scripts = true; if (mine !== run) return; }
