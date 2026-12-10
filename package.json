@@ -1,0 +1,10 @@
+{
+  "name": "sigilwright",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Draw accurate sigils on traditional templates: type a word, or trace one by hand and read it back.",
+  "exports": { ".": "./js/engine/index.js" },
+  "bin": { "sigilwright": "./bin/sigilwright.mjs" },
+  "scripts": { "start": "node tools/serve.mjs", "test": "node --test", "release": "node tools/release.mjs" }
+}

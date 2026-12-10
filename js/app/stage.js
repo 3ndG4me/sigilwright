@@ -1,0 +1,135 @@
+// One template, full screen: type or trace, read, lift the sigil off, turn it in 3D, save it.
+import { makeSigil } from '../engine/index.js';
+import { h, still } from './dom.js';
+import { enter, ROOMS, SQUARES, titleOf } from './rooms.js';
+import { drawWheel, K } from './wheel.js';
+import { opening, traced, typed } from './reading.js';
+import { traceOn } from './trace_input.js';
+import { toHash } from './route.js';
+
+const switcher = (label, items, onpick) => {
+  const bs = items.map(([id, text]) => h('button', { type: 'button', 'data-id': id, onclick: () => onpick(id) }, text));
+  const box = h('div', { class: 'switch', role: 'group', 'aria-label': label }, ...bs);
+  return { box, set: (id, off = []) => bs.forEach((b) => { b.setAttribute('aria-pressed', b.dataset.id === id); b.disabled = off.includes(b.dataset.id); }) };
+};
+
+export function stage(root, t, first) {
+  let st = { ...first, template: t.id, words: first.words.map((w) => [...w]) }, made = null, hand = null, solid = null, timer = 0, run = 0, cursor = null;
+  const wheel = drawWheel(t), thing = t.kind === 'square' ? 'square' : 'Rose';
+  const board = h('div', { class: 'board' }, wheel.svg), reading = h('aside', { class: 'reading', 'aria-label': 'Reading' });
+  const input = h('input', { type: 'text', id: 'word', dir: 'auto', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', placeholder: 'Type a word or a name' });
+  const modes = switcher('How to make the sigil', [['type', 'Type'], ['trace', 'Trace']], (mode) => go({ mode }));
+  const views = switcher('View', [['template', [h('span', { class: 'wide' }, 'On the '), h('span', { class: 'cap' }, thing)]], ['sigil', 'Sigil'], ['3d', '3D']], (view) => go({ view }));
+  const tool = (text, onclick) => h('button', { type: 'button', class: 'plain', onclick }, text);
+  const undo = tool('Undo', () => back()), gap = tool('New word', () => { if (st.words.at(-1)?.length) { st.words.push([]); draw(); } }), wipe = tool('Clear', () => { st.words = []; go({ view: 'template' }); });
+  const tools = h('div', { class: 'tools' }, undo, gap, wipe);
+  const save = h('button', { type: 'button', class: 'save', onclick: async () => (await import('./save.js')).saveSigil({ t, made, text: st.mode === 'type' ? st.q : '', room: ROOMS[t.id] }) }, 'Save');
+  const el = h('div', { class: 'room' },
+    h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/' }, 'Sigilwright'), h('h1', null, titleOf(t.id)),
+      t.kind === 'square' ? h('nav', { class: 'planets', 'aria-label': 'Planets' }, ...SQUARES.map((id) => h('a', { 'data-id': id, href: toHash({ template: id }), 'aria-current': id === t.id ? 'page' : null }, h('span', { 'aria-hidden': 'true' }, `${ROOMS[id].sign}︎`), h('b', null, ROOMS[id].name)))) : null),
+    board, reading,
+    h('form', { class: 'desk', onsubmit: (e) => { e.preventDefault(); input.blur(); } }, modes.box, h('div', { class: 'entry' }, h('label', { for: 'word', class: 'sr' }, 'Word, name or phrase'), input, tools), views.box, save));
+  enter(el, t.id);
+  root.replaceChildren(el);
+  document.title = `${titleOf(t.id)} · Sigilwright`;
+
+  const full = () => st.words.filter((w) => w.length);
+  function go(next) {
+    const was = st;
+    st = { ...st, ...next };
+    if ('q' in next && !('he' in next)) st.he = null;
+    if ('q' in next && !('mode' in next)) st.mode = 'type';
+    if (next.mode === 'type' && was.mode === 'trace' && st.view === 'template' && !('q' in next)) wheel.clear();
+    if (next.mode === 'trace' && was.mode !== 'trace') st.view = 'template';
+    draw({ replay: st.q !== was.q || st.he !== was.he || st.mode !== was.mode, from: was.view });
+  }
+  const remember = () => {
+    const hash = toHash({ ...st, words: full() });
+    if (hash !== location.hash) history.replaceState(null, '', hash);
+    el.querySelectorAll('.planets a').forEach((a) => { a.href = toHash({ template: a.dataset.id, q: st.mode === 'type' ? st.q : '', he: st.mode === 'type' ? st.he : null }); });
+  };
+  function build() {
+    if (st.mode === 'trace') return full().length ? makeSigil(t.id, '', { words: full() }) : null;
+    if (!st.q.trim()) return null;
+    try { const m = makeSigil(t.id, st.q, { hebrew: st.he || undefined }); return m.words.flat().length ? m : null; } catch (e) { return { error: e.message }; }
+  }
+  function read(all) {
+    const body = made?.error ? [h('p', { class: 'lead' }, made.error)] : st.mode === 'trace' ? traced(t, full(), wheel, go) : made ? typed(t, made, wheel, go) : opening(t, go);
+    reading.replaceChildren(...body.filter(Boolean));
+    if (all) reading.scrollTop = 0;
+  }
+  async function draw({ replay = false, from = st.view } = {}) {
+    const mine = ++run;
+    made = build();
+    remember();
+    const ok = made && !made.error, view = ok ? st.view : 'template';
+    modes.set(st.mode); views.set(view, ok ? [] : ['sigil', '3d']);
+    save.disabled = !ok;
+    el.dataset.mode = st.mode; el.dataset.view = view;
+    undo.disabled = wipe.disabled = !st.words.length; gap.disabled = !st.words.at(-1)?.length;
+    if (input.value !== st.q) input.value = st.q;
+    read(replay);
+    if (st.mode === 'trace' && view === 'template') hand = hand || traceOn(wheel, t, { add: addPlace, last: () => st.words.at(-1)?.at(-1) ?? null });
+    else { hand?.stop(); hand = null; }
+    wheel.svg.toggleAttribute('tabindex', st.mode === 'trace'); if (st.mode === 'trace') wheel.svg.setAttribute('tabindex', '0');
+    if (view !== '3d' && solid) { solid.dispose(); solid = null; }
+    const lift = wheel.lift;
+    if (!ok) { lift.removeAttribute('style'); wheel.svg.classList.remove('lifted'); wheel.clear(); return; }
+    if (view === '3d') {
+      const { mount } = await import('./view3d.js');
+      if (mine !== run) return;
+      if (solid) solid.update(made, replay); else solid = mount(board, t, ROOMS[t.id], made);
+      return;
+    }
+    if (view === 'sigil') {
+      if (from === 'template' && !still()) { // the line lifts off the template and grows to its finished size
+        wheel.show(made.onTemplate);
+        const a = made.onTemplate.bounds, b = made.finished.bounds, mid = (v) => [(v.x0 + v.x1) / 2 * K, (v.y0 + v.y1) / 2 * K], size = (v) => Math.max(v.x1 - v.x0, v.y1 - v.y0);
+        const k = size(a) > 0.01 ? size(b) / size(a) : 1, [ax, ay] = mid(a), [bx, by] = mid(b);
+        lift.getBoundingClientRect();
+        wheel.svg.classList.add('lifted');
+        lift.style.setProperty('--k', k);
+        lift.style.transform = `translate(${bx}px,${by}px) scale(${k}) translate(${-ax}px,${-ay}px)`;
+        await new Promise((r) => setTimeout(r, 900));
+        if (mine !== run) return;
+      }
+      wheel.svg.classList.add('lifted');
+      lift.style.transition = 'none'; lift.style.transform = ''; lift.style.removeProperty('--k');
+      if (replay && from === 'sigil') wheel.play(made.finished, { places: false }); else wheel.show(made.finished);
+      requestAnimationFrame(() => lift.removeAttribute('style'));
+      return;
+    }
+    wheel.svg.classList.remove('lifted'); lift.removeAttribute('style');
+    if (replay && st.mode === 'type') wheel.play(made.onTemplate); else wheel.show(made.onTemplate);
+  }
+  function addPlace(id) {
+    if (!st.words.length) st.words.push([]);
+    const w = st.words.at(-1);
+    if (t.script === 'english' && w.at(-1) === id) return;
+    w.push(id); draw();
+  }
+  function back() { while (st.words.length && !st.words.at(-1).length) st.words.pop(); st.words.at(-1)?.pop(); if (!st.words.at(-1)?.length) st.words.pop(); draw(); }
+  input.addEventListener('input', () => { clearTimeout(timer); const q = input.value; timer = setTimeout(() => go({ q }), 320); });
+  function step(key) { // arrow keys walk the template
+    const places = t.places, p = places.find((x) => x.id === cursor) || places.find((x) => x.id === st.words.at(-1)?.at(-1));
+    if (!p) return places[0];
+    const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
+    const score = (q) => { const dx = q.at[0] - p.at[0], dy = q.at[1] - p.at[1], d = Math.hypot(dx, dy), c = (dx * way[0] + dy * way[1]) / d; return c > 0.5 ? d * (2.2 - c) : Infinity; };
+    const best = places.filter((q) => q !== p).map((q) => [score(q), q]).sort((a, b) => a[0] - b[0])[0];
+    return best[0] < Infinity ? best[1] : p;
+  }
+  const point = (id) => { if (cursor != null) wheel.hint(cursor, false); cursor = id; if (id != null) wheel.hint(id, true); };
+  wheel.svg.addEventListener('blur', () => point(null));
+  wheel.svg.addEventListener('keydown', (e) => {
+    if (st.mode !== 'trace') return;
+    if (e.key.startsWith('Arrow')) point(step(e.key).id); else if ((e.key === 'Enter' || e.key === ' ') && cursor != null) addPlace(cursor); else if (e.key === 'Backspace') back(); else return;
+    e.preventDefault();
+  });
+  draw({ replay: true, from: st.view });
+  if (st.mode === 'type' && !st.q && matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
+  return {
+    id: t.id, close: () => { run++; hand?.stop(); solid?.dispose(); wheel.clear(); },
+    set: (r) => { const from = st.view; st = { ...r, template: t.id, words: r.words.map((w) => [...w]) }; draw({ replay: true, from }); },
+    refresh: () => { const was = made?.hebrew; made = build(); if (made && was !== made.hebrew) draw({ replay: true }); else read(); },
+  };
+}
