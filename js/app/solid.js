@@ -58,6 +58,8 @@ export function stl(T, sigil, ring = null, { width = 80, disc = !!ring } = {}) {
     if (!p.shared) p.geometry.dispose();
     if (g !== p.geometry) g.dispose();
   }
+  const floor = tris.reduce((low, [, a, c, d]) => Math.min(low, a[2], c[2], d[2]), Infinity);
+  for (const [, ...t] of tris) for (const q of t) q[2] -= floor; // the print stands on the bed, at height 0
   const buf = new DataView(new ArrayBuffer(84 + tris.length * 50));
   buf.setUint32(80, tris.length, true);
   tris.forEach((tri, i) => tri.flat().forEach((x, j) => buf.setFloat32(84 + i * 50 + j * 4, x, true)));
