@@ -94,6 +94,10 @@ function one(w) {
 export function toHebrew(input) {
   const text = input.trim();
   if (!text) return { input, hebrew: '', parts: [], dropped: [], certain: true };
+  if (isHebrew(text) && /[a-z]/i.test(text)) { // both scripts: the Hebrew stays as typed and the rest is translated
+    const parts = text.split(/\s+/).map((w) => toHebrew(w)).filter((x) => x.hebrew), all = parts.flatMap((x) => x.parts);
+    return { input, hebrew: parts.map((x) => x.hebrew).join(' '), parts: all, dropped: [], certain: all.every((p) => p.method === 'sourced' || p.method === 'typed') };
+  }
   if (isHebrew(text)) {
     const he = cleanHebrew(text), known = NAMES.find((n) => n.he === he);
     return { input, hebrew: he, parts: [known ? sourced(known, text) : { input: text, hebrew: he, method: 'typed', meaning: '' }], dropped: [], certain: true };
@@ -103,6 +107,7 @@ export function toHebrew(input) {
   if (whole) parts = [one(k)];
   else {
     const words = k.split(' ').filter((w) => /[a-z]/.test(w));
+    if (!words.length) return { input, hebrew: '', parts: [], dropped: [], certain: false };
     parts = [];
     for (let i = 0; i < words.length;) { // the longest known run of words first
       let n = Math.min(words.length - i, 6);

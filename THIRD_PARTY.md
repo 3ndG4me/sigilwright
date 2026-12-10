@@ -8,9 +8,10 @@
 
 ## Sources
 
-- Israel Regardie, *The Golden Dawn*: the Rose, the seven squares, the printed sigils, the Hebrew names and the letter powers.
-- Erdmann, *Fundamental Magick*: the English Rose and its method.
-- Damien Echols and Lorri Davis, *Ritual: An Essential Grimoire*: the second English Rose and its method.
-- Heinrich Cornelius Agrippa, *De occulta philosophia* (1533): the Hebrew of the Moon's two long names.
+- Israel Regardie, *The Golden Dawn*: the Hebrew Rose, the printed sigils, the rules for the squares, the Hebrew names and the letter powers.
+- "The Rose Cross Sigil Creator", Wisdom's Door, [archived 11 February 2002](https://web.archive.org/web/20020211065201/http://www.wisdomsdoor.com/wb/hwb-sigil.shtml), over the Rose in Donald Michael Kraig's *Modern Magick*: the oldest copy found of the English Rose.
+- Damien Echols and Lorri Davis, *Ritual: An Essential Grimoire*, and Erdmann, *Fundamental Magick*: the English Rose and worked examples.
+- Heinrich Cornelius Agrippa, *De occulta philosophia* (1533): the seven squares, and the Hebrew of the Moon's names.
+- Jacques Sesiano, *Magic Squares* (2019): the history of the planetary squares.
 - Johannes Trithemius, *Polygraphia* (1518): the Theban alphabet.
-- Aleister Crowley, *Liber 777*: the letters' attributions.
+- Aleister Crowley, *Liber 777*: the letters' attributions, and some divine names.

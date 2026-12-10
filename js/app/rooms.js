@@ -1,13 +1,10 @@
 // Every template has its own room: the colours its source gives it, carried to the whole screen.
-const planet = (name, sign, bg, ink, lit, metal) => ({ name, sign, bg, ink, sigil: ink, lit, metal, line: ink, tone: bg });
+const planet = (name, sign, bg, ink, lit, metal) => ({ name, sign: sign + String.fromCharCode(0xfe0e), bg, ink, sigil: ink, lit, metal, line: ink });
 const pale = 'rgba(255,255,255,.22)', glare = 'rgba(255,255,255,.5)';
+const rose = { name: 'Rose Cross', bg: '#070709', ink: '#f3efe6', line: '#17171b', sigil: '#ffffff', lit: '#2a2a31', metal: '#ffc93c' };
 export const ROOMS = {
-  'golden-dawn-rose': { name: 'Rose of the Golden Dawn', bg: '#070709', ink: '#f3efe6', line: '#17171b', sigil: '#ffffff', lit: 'none', metal: '#ffc93c', tone: '#070709',
-    about: 'Hebrew letters in their colours. English is put into Hebrew.', from: 'Regardie, The Golden Dawn' },
-  'fundamental-magick-rose': { name: 'Rose of Fundamental Magick', bg: '#04191b', ink: '#d9f0ea', line: '#6fb5a9', sigil: '#ff6a4d', lit: 'rgba(111,181,169,.26)', metal: '#ff7a52', tone: '#04191b',
-    about: 'English letters, each used only once.', from: 'Erdmann, Fundamental Magick' },
-  'ritual-rose': { name: 'Rose of Ritual', bg: '#ffffff', ink: '#0c0c0d', line: '#0c0c0d', sigil: '#0c0c0d', lit: '#e4e4e6', metal: '#2a2b2e', tone: '#ffffff',
-    about: 'English letters, every one of them drawn.', from: 'Echols and Davis, Ritual' },
+  'rose-hebrew': { ...rose, about: 'Twenty-two petals, one for each Hebrew letter. Type in English and it is put into Hebrew.' },
+  'rose-english': { ...rose, about: 'The same Rose lettered in English, so a word goes straight onto the petals.' },
   'square-saturn': planet('Saturn', '♄', '#0c0c0e', '#ece8dd', pale, '#9b9ba3'),
   'square-jupiter': planet('Jupiter', '♃', '#6a28d2', '#ffffff', pale, '#c7d0e0'),
   'square-mars': planet('Mars', '♂', '#cf1b16', '#ffffff', pale, '#d8d4d0'),
@@ -16,14 +13,23 @@ export const ROOMS = {
   'square-mercury': planet('Mercury', '☿', '#ffd21f', '#1b1600', glare, '#dfe6ee'),
   'square-moon': planet('Moon', '☽', '#2250e6', '#ffffff', pale, '#e8edf6'),
 };
-export const SQUARES = Object.keys(ROOMS).filter((k) => k.startsWith('square-'));
-for (const k of SQUARES) Object.assign(ROOMS[k], { title: `Square of ${['Sun', 'Moon'].includes(ROOMS[k].name) ? 'the ' : ''}${ROOMS[k].name}`, about: 'Letters become numbers on the planet’s magic square.', from: 'Regardie, The Golden Dawn' });
-export const titleOf = (id) => ROOMS[id].title || ROOMS[id].name;
+for (const [k, r] of Object.entries(ROOMS)) if (k.startsWith('square-')) r.about = 'Each letter becomes a number on the planet’s magic square.';
+/** The two templates, and the versions of each. */
+export const FAMILIES = {
+  rose: { name: 'Rose Cross', ids: Object.keys(ROOMS).filter((k) => k.startsWith('rose-')), label: (id) => (id === 'rose-hebrew' ? 'Hebrew' : 'English'), choose: 'Letters',
+    about: 'A sigil traced across the petals of the Rose, letter by letter.',
+    origin: 'The rose on a cross is the emblem of the Rosicrucians, and the grouping of the letters by three, seven and twelve comes from the Sepher Yetzirah. This Rose of twenty-two lettered petals, and tracing names on it, is first found in the papers of the Golden Dawn’s inner order, which Israel Regardie published. We have found no older example.',
+    english: 'The English letters were published as the Rose Cross Sigil Creator on the Wisdom’s Door website by 2002, over the Rose in Donald Michael Kraig’s Modern Magick. Echols and Davis (Ritual) and Erdmann (Fundamental Magick) print the same letters. It swaps two petals of Regardie’s Rose: K changes places with Th.' },
+  squares: { name: 'Planetary squares', ids: Object.keys(ROOMS).filter((k) => k.startsWith('square-')), label: (id) => ROOMS[id].name, choose: 'Planets',
+    about: 'A sigil traced from number to number on one of seven magic squares.',
+    origin: 'Magic squares given to the seven planets reached Europe in Latin translations of medieval Arabic texts. Agrippa printed these seven in 1533, with the names of their intelligences and spirits. The rules for reducing a letter to the square, and the printed sigils, follow the Golden Dawn’s papers as Regardie published them.' },
+};
+export const familyOf = (id) => FAMILIES[id.startsWith('rose-') ? 'rose' : 'squares'];
+export const titleOf = (id) => (id.startsWith('rose-') ? 'Rose Cross' : `Square of ${['Sun', 'Moon'].includes(ROOMS[id].name) ? 'the ' : ''}${ROOMS[id].name}`);
 /** Names to start from, all with their Hebrew or their worked example in the source. */
 export const TRY = {
-  'golden-dawn-rose': ['Metatron', 'Elohim', 'Binah', 'Michael', 'protection'],
-  'fundamental-magick-rose': ['Michael', 'Uriel', 'clarity', 'courage'],
-  'ritual-rose': ['magick', 'harmony', 'protection', 'Raphael'],
+  'rose-hebrew': ['Metatron', 'Elohim', 'Binah', 'Michael', 'protection'],
+  'rose-english': ['Michael', 'harmony', 'magick', 'clarity', 'Uriel'],
   'square-saturn': ['Zazel', 'Agiel', 'patience'], 'square-jupiter': ['Hismael', 'Iophiel', 'abundance'], 'square-mars': ['Graphiel', 'Bartzabel', 'courage'],
   'square-sun': ['Nakhiel', 'Sorath', 'success'], 'square-venus': ['Hagiel', 'Kedemel', 'friendship'], 'square-mercury': ['Tiriel', 'Taphthartharath', 'knowledge'],
   'square-moon': ['Chashmodai', 'dream', 'secret'],
@@ -32,4 +38,5 @@ export function enter(node, id) {
   const r = ROOMS[id];
   for (const k of ['bg', 'ink', 'line', 'sigil', 'lit']) node.style.setProperty(`--${k}`, r[k]);
   node.dataset.room = id;
+  node.dataset.family = id.split('-')[0];
 }

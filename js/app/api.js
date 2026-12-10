@@ -12,6 +12,7 @@ export async function answer({ api, args, options }) {
     else if (api === 'read') out = readSigil(a, path.read(text));
     else if (api === 'draw' || api === 'svg') {
       const m = makeSigil(a, text, { hebrew: options.he });
+      if (!m.words.flat().length) throw new Error('There are no letters in that to draw.');
       svg = toSVG(m.finished, { color: options.color || '#111111', background: options.background || null, ring: options.ring || '', title: `Sigil of ${text}` });
       out = { template: m.template, text, hebrew: m.hebrew, value: m.value, words: m.words, printed: !!m.printed, translation: slim(m.translation), svg };
     } else out = { routes: ['api/templates', 'api/draw/<template>/<text>?he=&color=&background=&ring=', 'api/svg/<template>/<text>', 'api/read/<template>/<places joined by ">", words by "|">', 'api/hebrew/<text>'] };

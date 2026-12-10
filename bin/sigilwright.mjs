@@ -3,12 +3,12 @@
 import { writeFileSync } from 'node:fs';
 import { DISCLAIMER, loadLexicon, makeSigil, readSigil, TEMPLATES, toHebrew, toSVG } from '../js/engine/index.js';
 
-const HELP = `sigilwright draw <template> <text> [--hebrew WORD] [--svg FILE|-] [--color C] [--background C] [--ring TEXT] [--size N]
+const HELP = `sigilwright draw <template> <text> [--hebrew WORD] [--repeats yes] [--svg FILE|-] [--color C] [--background C] [--ring TEXT] [--size N]
 sigilwright read <template> <places>       places joined by ">", words by "|":  "mem>yod>kaph>aleph>lamed"
 sigilwright hebrew <text>                  the Hebrew, how it was found, and the other choices
 sigilwright templates                      every template and its places`;
 const argv = process.argv.slice(2), opt = {}, pos = [];
-for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) opt[argv[i].slice(2)] = argv[++i]; else pos.push(argv[i]);
+for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) { if (argv[i + 1] === undefined) { console.error(`${argv[i]} needs a value`); process.exit(1); } opt[argv[i].slice(2)] = argv[++i]; } else pos.push(argv[i]);
 const [cmd, a, ...rest] = pos, say = (x) => console.log(JSON.stringify(x, null, 2));
 const slim = (tr) => tr && { hebrew: tr.hebrew, certain: tr.certain, dropped: tr.dropped, parts: tr.parts.map(({ name, ...p }) => p), ...(tr.certain ? {} : { note: DISCLAIMER }) };
 try {
@@ -19,7 +19,9 @@ try {
     say(readSigil(a, rest[0].split('|').map((w) => w.split('>').map((x) => (/^\d+$/.test(x) ? +x : x)))));
   } else if (cmd === 'draw' && rest.length) {
     await loadLexicon();
-    const s = makeSigil(a, rest.join(' '), { hebrew: opt.hebrew });
+    if (opt.hebrew && !/[א-ת]/.test(opt.hebrew)) throw new Error('--hebrew needs Hebrew letters.');
+    const s = makeSigil(a, rest.join(' '), { hebrew: opt.hebrew, repeats: opt.repeats === 'yes' });
+    if (!s.words.flat().length) throw new Error('There are no letters in that to draw.');
     const svg = toSVG(s.finished, { color: opt.color || '#111111', background: opt.background, ring: opt.ring || '', size: +opt.size || 1000, title: `Sigil of ${s.text}` });
     if (opt.svg === '-') console.log(svg);
     else {

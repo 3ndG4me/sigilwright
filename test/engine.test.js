@@ -36,8 +36,22 @@ test('finished sigils fit their frame', () => {
     assert.ok(Math.max(Math.abs(b.x0), b.x1, Math.abs(b.y0), b.y1) < 0.95, `${t.id} ${w}`);
   }
 });
+test('the two Roses are one template: the same petals, with Kaph and Tau changing places', () => {
+  const at = (id) => Object.fromEntries(TEMPLATES.find((t) => t.id === id).places.map((p) => [p.id, p.at.map((v) => +v.toFixed(6))])), he = at('rose-hebrew'), en = at('rose-english');
+  assert.deepEqual(Object.keys(he).filter((k) => String(he[k]) !== String(en[k])).sort(), ['kaph', 'tau']);
+  assert.deepEqual(en.kaph, he.tau); assert.deepEqual(en.tau, he.kaph);
+});
+test('English: repeats are skipped unless asked for, and a worked example stays as printed', () => {
+  assert.equal(makeSigil('rose-english', 'clarity').words.flat().length, 6);
+  assert.equal(makeSigil('rose-english', 'clarity', { repeats: true }).words.flat().length, 7);
+  assert.deepEqual(makeSigil('rose-english', 'magick').words, [['mem', 'aleph', 'gimel', 'yod', 'cheth', 'kaph']]);
+  assert.equal(toHebrew('שלום world').parts.length, 2);
+});
 test('numbers and addresses', () => {
   assert.equal(gematria('מיכאל'), 101);
-  const a = { template: 'square-sun', q: '', he: null, mode: 'trace', words: [[6, 32], [3]], view: '3d' };
+  const a = { template: 'square-sun', q: '', he: null, mode: 'trace', words: [[6, 32], [3]], view: '3d', repeats: false };
   assert.deepEqual(parse(toHash(a)), a);
+  assert.doesNotThrow(() => parse('#/%E0%A4%A'));
+  assert.throws(() => readSigil('rose-hebrew', [['foo', 'bar']]), /no place "foo"/);
+  assert.throws(() => makeSigil(undefined, 'x'), /No template/);
 });

@@ -11,7 +11,10 @@ function rose({ rings, outer, middle, inner, idOf, labelOf }) {
   });
 }
 
-// ---- The Golden Dawn Rose: Regardie, Diagram 20, p. 313; petals in the King scale (p. 99), letters in the complement (p. 479)
+// ---- The Rose Cross: 22 petals, one for each Hebrew letter, in rings of twelve, seven and three.
+// Every version is this one template. The Hebrew letters stand as Regardie prints and describes them (The Golden Dawn,
+// Diagram 20, p. 313; p. 311 "Peh, Resh, Beth, with Daleth exactly over Libra, followed by Gimel, Caph, Tau").
+// Petals in the King scale (p. 99), letters in the complement (p. 479).
 const heb = Object.fromEntries(LETTERS.map((l) => [l.id, l]));
 const gdPlaces = rose({
   rings: { outer: [0.78, 1], middle: [0.51, 0.78], inner: [0.28, 0.51] },
@@ -30,52 +33,36 @@ const PETAL = {
 };
 for (const p of gdPlaces) [p.fill, p.ink] = PETAL[p.id];
 
-// ---- The two English Roses
-const slug = (s) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
-const english = (rings, outer, middle, middleStart, inner) => rose({
-  rings, outer: ringOf(outer, 'outer', -90, 30), middle: ringOf(middle, 'middle', middleStart, 360 / 7),
-  inner: ringOf(inner, 'inner', -90, 120), idOf: slug, labelOf: (x) => x,
-});
-// Erdmann, Fundamental Magick, Figure 14, p. 170
-const fmPlaces = english({ outer: [247 / 340, 1], middle: [160 / 340, 247 / 340], inner: [93 / 340, 160 / 340] },
-  ['H', 'K, Q', 'Tz', 'A, O', 'S', 'N', 'L', 'Y, I, J', 'T', 'Ch', 'Z', 'V, O, U'],
-  ['K, Kh', 'T, Th', 'G, Gh', 'D, Dh', 'B, V', 'R, Rh', 'P, Ph, F'], -90 + 360 / 14, ['A, E', 'S, Sh', 'M']);
-// Echols and Davis, Ritual: An Essential Grimoire, template in Part 5 (PDF p. 167)
-const edPlaces = english({ outer: [0.72, 1], middle: [0.47, 0.72], inner: [0.24, 0.47] },
-  ['H', 'K, Q', 'TZ', 'A, O', 'S', 'N', 'L', 'Y, I', 'T', 'CH', 'Z', 'V, O, U'],
-  ['D DH', 'B, V', 'R RH', 'PH P F', 'KH K', 'TH', 'G GH'], 90, ['A, (E)', 'S SH', 'M']);
+// The English lettering of the same Rose. The oldest copy found is the "Rose Cross Sigil Creator" at Wisdom's Door
+// (archived February 2002), on the Rose of Kraig's Modern Magick; Echols and Davis (Ritual, Part 5) and Erdmann
+// (Fundamental Magick, p. 170) print it unchanged. Its one difference from the Hebrew above: Kaph and Tau trade places.
+const ENGLISH = {
+  heh: 'H', qoph: 'K, Q', tzaddi: 'Tz', ayin: 'A, O', samekh: 'S', nun: 'N', lamed: 'L', yod: 'Y, I, J', teth: 'T', cheth: 'Ch', zayin: 'Z', vau: 'V, O, U',
+  kaph: 'K, Kh', tau: 'T, Th', gimel: 'G, Gh', daleth: 'D, Dh', beth: 'B, V', resh: 'R, Rh', peh: 'P, Ph, F', aleph: 'A, E', shin: 'S, Sh', mem: 'M',
+};
+const SWAP = { kaph: 'tau', tau: 'kaph' };
+const enPlaces = gdPlaces.map((p) => { const id = SWAP[p.id] || p.id; return { ...p, id, label: ENGLISH[id], fill: PETAL[id][0], ink: PETAL[id][1] }; });
 
 // How an English word reaches the petals. Where a letter is on two petals, the choice follows the books' own worked
 // examples (Michael: M, I, K, A/E, L; and M, A, G, I, CH, K in Ritual) and the Golden Dawn's letter powers (p. 52).
 // A letter with no petal goes by its sound, as Ritual says (step 5).
-function englishSpeller(places, { c }) {
-  const inRing = (s, ring) => places.find((p) => p.ring === ring && p.label.toUpperCase().match(/[A-Z]+/g).includes(s)).id;
-  const one = {
-    A: inRing('A', 'inner'), E: inRing('E', 'inner'), B: inRing('B', 'middle'), D: inRing('D', 'middle'), F: inRing('F', 'middle'),
-    G: inRing('G', 'middle'), H: inRing('H', 'outer'), I: inRing('I', 'outer'), J: inRing('I', 'outer'), Y: inRing('Y', 'outer'),
-    K: inRing('K', 'middle'), L: inRing('L', 'outer'), M: inRing('M', 'inner'), N: inRing('N', 'outer'), O: inRing('O', 'outer'),
-    P: inRing('P', 'middle'), Q: inRing('Q', 'outer'), R: inRing('R', 'middle'), S: inRing('S', 'outer'), T: inRing('T', 'outer'),
-    U: inRing('U', 'outer'), V: inRing('V', 'outer'), W: inRing('V', 'outer'), Z: inRing('Z', 'outer'),
-  };
-  one.O = one.U = one.V = one.W = places.find((p) => /V, O, U/.test(p.label)).id;
-  const two = {
-    CH: inRing('CH', 'outer'), TZ: inRing('TZ', 'outer'), TS: inRing('TZ', 'outer'), SH: inRing('SH', 'inner'), TH: inRing('TH', 'middle'),
-    KH: inRing('KH', 'middle'), GH: one.G, PH: one.P, DH: one.D, RH: one.R, CK: one.K, QU: one.Q,
-  };
-  return (word) => {
-    const s = word.toUpperCase(), out = [];
-    for (let i = 0; i < s.length;) {
-      const pair = s.slice(i, i + 2);
-      if (two[pair] && !(pair === 'CK' && c === 'petal')) { out.push({ text: pair, place: two[pair] }); i += 2; continue; }
-      const ch = s[i];
-      if (ch === 'C') out.push({ text: ch, place: c === 'petal' ? two.CH : /[EIY]/.test(s[i + 1] || '') ? one.S : one.K, bySound: c !== 'petal' });
-      else if (ch === 'X') out.push({ text: ch, place: one.K, bySound: true }, { text: '', place: one.S, bySound: true });
-      else if (one[ch]) out.push({ text: ch, place: one[ch], bySound: ch === 'W' || (ch === 'J' && !places.some((p) => /J/.test(p.label))) });
-      i += 1;
-    }
-    return out;
-  };
+const ONE = { A: 'aleph', E: 'aleph', B: 'beth', D: 'daleth', F: 'peh', G: 'gimel', H: 'heh', I: 'yod', J: 'yod', Y: 'yod', K: 'kaph', L: 'lamed', M: 'mem', N: 'nun',
+  O: 'vau', P: 'peh', Q: 'qoph', R: 'resh', S: 'samekh', T: 'teth', U: 'vau', V: 'vau', W: 'vau', Z: 'zayin' };
+const TWO = { CH: 'cheth', TZ: 'tzaddi', TS: 'tzaddi', SH: 'shin', TH: 'tau', KH: 'kaph', GH: 'gimel', PH: 'peh', DH: 'daleth', RH: 'resh', CK: 'kaph', QU: 'qoph' };
+function spellEnglish(word) {
+  const s = word.toUpperCase(), out = [];
+  for (let i = 0; i < s.length;) {
+    const pair = s.slice(i, i + 2), ch = s[i];
+    if (TWO[pair]) { out.push({ text: pair, place: TWO[pair] }); i += 2; continue; }
+    if (ch === 'C') out.push({ text: ch, place: /[EIY]/.test(s[i + 1] || '') ? ONE.S : ONE.K, bySound: true });
+    else if (ch === 'X') out.push({ text: ch, place: ONE.K, bySound: true }, { text: '', place: ONE.S, bySound: true });
+    else if (ONE[ch]) out.push({ text: ch, place: ONE[ch], bySound: ch === 'W' });
+    i += 1;
+  }
+  return out;
 }
+/** Sigils the books work through letter by letter, kept as they print them. */
+export const WORKED = { magick: { letters: ['M', 'A', 'G', 'I', 'C', 'K'], path: ['mem', 'aleph', 'gimel', 'yod', 'cheth', 'kaph'], source: 'Echols and Davis, Ritual: An Essential Grimoire, Part 5' } };
 
 // ---- The seven planetary squares: Regardie, pp. 498-502
 const SQUARES = {
@@ -95,7 +82,7 @@ function square(planet, name, color) {
   const places = rows.flatMap((row, r) => row.map((v, k) => ({ id: v, label: String(v), row: r, col: k, size: c, at: [(k + 0.5) * c - 1, (r + 0.5) * c - 1] })));
   for (const p of places) p.letters = LETTERS.filter((l) => reduce(l.value, n * n) === p.id || (l.final && reduce(l.finalValue, n * n) === p.id)).map((l) => l.id);
   return {
-    id: `square-${planet}`, kind: 'square', planet, name: `Square of ${name}`, script: 'hebrew', n, color, places,
+    id: `square-${planet}`, kind: 'square', family: 'squares', variant: name.replace('the ', ''), planet, name: `Square of ${name}`, script: 'hebrew', n, color, places,
     source: 'Regardie, The Golden Dawn, pp. 497–502',
     spell: (word) => [...word].map((ch) => ({ text: ch, letter: BY_CHAR[ch].id, value: charValue(ch, true), place: reduce(charValue(ch, true), n * n) })),
   };
@@ -104,18 +91,16 @@ function square(planet, name, color) {
 const spellHebrew = (word) => [...word].map((ch) => ({ text: ch, letter: BY_CHAR[ch].id, place: BY_CHAR[ch].id }));
 
 export const TEMPLATES = [
-  { id: 'golden-dawn-rose', kind: 'rose', name: 'Golden Dawn Rose', script: 'hebrew', rules: 'golden-dawn', places: gdPlaces, centre: 0.28,
-    color: '#ffcf33', source: 'Regardie, The Golden Dawn, Diagram 20, p. 313; pp. 482–485', spell: spellHebrew },
-  { id: 'fundamental-magick-rose', kind: 'rose', name: 'Fundamental Magick Rose', script: 'english', rules: 'plain', omitRepeats: true, places: fmPlaces, centre: 93 / 340,
-    color: '#ff4a3d', source: 'Erdmann, Fundamental Magick, pp. 157–170', spell: englishSpeller(fmPlaces, { c: 'sound' }) },
-  { id: 'ritual-rose', kind: 'rose', name: 'Ritual Rose', script: 'english', rules: 'plain', places: edPlaces, centre: 0.24,
-    color: '#111111', source: 'Echols and Davis, Ritual: An Essential Grimoire, Part 5', spell: englishSpeller(edPlaces, { c: 'petal' }) },
+  { id: 'rose-hebrew', kind: 'rose', family: 'rose', variant: 'Hebrew', name: 'Rose Cross in Hebrew', script: 'hebrew', rules: 'golden-dawn', places: gdPlaces, centre: 0.28, color: '#ffcf33',
+    source: 'Regardie, The Golden Dawn, Diagram 20, p. 313; pp. 482–485', spell: spellHebrew },
+  { id: 'rose-english', kind: 'rose', family: 'rose', variant: 'English', name: 'Rose Cross in English', script: 'english', rules: 'plain', places: enPlaces, centre: 0.28, color: '#ffcf33',
+    source: 'Wisdom’s Door, Rose Cross Sigil Creator (by 2002), on the Rose in Kraig, Modern Magick; also in Echols and Davis, Ritual, and Erdmann, Fundamental Magick', spell: spellEnglish },
   square('saturn', 'Saturn', '#1b1a17'), square('jupiter', 'Jupiter', '#9a4dff'), square('mars', 'Mars', '#e3261f'), square('sun', 'the Sun', '#ff8c1a'),
   square('venus', 'Venus', '#00b36b'), square('mercury', 'Mercury', '#ffd21f'), square('moon', 'the Moon', '#2a5cff'),
 ];
 export const template = (id) => {
-  const t = TEMPLATES.find((x) => x.id === id || x.planet === id);
-  if (!t) throw new Error(`No template "${id}". Templates: ${TEMPLATES.map((x) => x.id).join(', ')}`);
+  const t = id && TEMPLATES.find((x) => x.id === id || x.planet === id);
+  if (!t) throw new Error(`No template "${id || ''}". Templates: ${TEMPLATES.map((x) => x.id).join(', ')}`);
   return t;
 };
 export { write };

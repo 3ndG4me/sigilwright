@@ -1,7 +1,8 @@
 // One template, full screen: type or trace, read, lift the sigil off, turn it in 3D, save it.
 import { makeSigil } from '../engine/index.js';
 import { h, still } from './dom.js';
-import { enter, ROOMS, SQUARES, titleOf } from './rooms.js';
+import { enter, familyOf, ROOMS, titleOf } from './rooms.js';
+import { dictionary } from './dictionary.js';
 import { drawWheel, K } from './wheel.js';
 import { opening, traced, typed } from './reading.js';
 import { traceOn } from './trace_input.js';
@@ -14,7 +15,9 @@ const switcher = (label, items, onpick) => {
 };
 
 export function stage(root, t, first) {
-  let st = { ...first, template: t.id, words: first.words.map((w) => [...w]) }, made = null, hand = null, solid = null, timer = 0, run = 0, cursor = null;
+  const family = familyOf(t.id), known = (words) => words.every((w) => w.every((id) => t.places.some((p) => p.id === id)));
+  const take = (r) => ({ ...r, template: t.id, words: known(r.words) ? r.words.map((w) => [...w]) : [], lost: !known(r.words) });
+  let st = take(first), made = null, hand = null, solid = null, timer = 0, run = 0, cursor = null;
   const wheel = drawWheel(t), thing = t.kind === 'square' ? 'square' : 'Rose';
   const board = h('div', { class: 'board' }, wheel.svg), reading = h('aside', { class: 'reading', 'aria-label': 'Reading' });
   const input = h('input', { type: 'text', id: 'word', dir: 'auto', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', placeholder: 'Type a word or a name' });
@@ -26,7 +29,7 @@ export function stage(root, t, first) {
   const save = h('button', { type: 'button', class: 'save', onclick: async () => (await import('./save.js')).saveSigil({ t, made, text: st.mode === 'type' ? st.q : '', room: ROOMS[t.id] }) }, 'Save');
   const el = h('div', { class: 'room' },
     h('header', { class: 'bar' }, h('a', { class: 'back', href: '#/' }, 'Sigilwright'), h('h1', null, titleOf(t.id)),
-      t.kind === 'square' ? h('nav', { class: 'planets', 'aria-label': 'Planets' }, ...SQUARES.map((id) => h('a', { 'data-id': id, href: toHash({ template: id }), 'aria-current': id === t.id ? 'page' : null }, h('span', { 'aria-hidden': 'true' }, `${ROOMS[id].sign}︎`), h('b', null, ROOMS[id].name)))) : null),
+      h('nav', { class: `planets${ROOMS[t.id].sign ? '' : ' letters-nav'}`, 'aria-label': family.choose }, ...family.ids.map((id) => h('a', { 'data-id': id, href: toHash({ template: id }), 'aria-current': id === t.id ? 'page' : null, 'aria-label': family.label(id) }, ROOMS[id].sign ? h('span', { 'aria-hidden': 'true' }, ROOMS[id].sign) : null, h('b', null, family.label(id)))))),
     board, reading,
     h('form', { class: 'desk', onsubmit: (e) => { e.preventDefault(); input.blur(); } }, modes.box, h('div', { class: 'entry' }, h('label', { for: 'word', class: 'sr' }, 'Word, name or phrase'), input, tools), views.box, save));
   enter(el, t.id);
@@ -36,25 +39,30 @@ export function stage(root, t, first) {
   const full = () => st.words.filter((w) => w.length);
   function go(next) {
     const was = st;
-    st = { ...st, ...next };
+    st = { ...st, ...next, lost: false };
     if ('q' in next && !('he' in next)) st.he = null;
     if ('q' in next && !('mode' in next)) st.mode = 'type';
     if (next.mode === 'type' && was.mode === 'trace' && st.view === 'template' && !('q' in next)) wheel.clear();
     if (next.mode === 'trace' && was.mode !== 'trace') st.view = 'template';
-    draw({ replay: st.q !== was.q || st.he !== was.he || st.mode !== was.mode, from: was.view });
+    draw({ replay: st.q !== was.q || st.he !== was.he || st.mode !== was.mode || st.repeats !== was.repeats, from: was.view });
   }
   const remember = () => {
     const hash = toHash({ ...st, words: full() });
     if (hash !== location.hash) history.replaceState(null, '', hash);
-    el.querySelectorAll('.planets a').forEach((a) => { a.href = toHash({ template: a.dataset.id, q: st.mode === 'type' ? st.q : '', he: st.mode === 'type' ? st.he : null }); });
+    el.querySelectorAll('.planets a').forEach((a) => { a.href = toHash({ template: a.dataset.id, q: st.mode === 'type' ? st.q : '', he: st.mode === 'type' && t.kind === 'square' ? st.he : null, ...(t.kind === 'rose' && st.mode === 'trace' && full().length ? { mode: 'trace', words: full() } : {}) }); });
   };
   function build() {
     if (st.mode === 'trace') return full().length ? makeSigil(t.id, '', { words: full() }) : null;
     if (!st.q.trim()) return null;
-    try { const m = makeSigil(t.id, st.q, { hebrew: st.he || undefined }); return m.words.flat().length ? m : null; } catch (e) { return { error: e.message }; }
+    try {
+      const m = makeSigil(t.id, st.q, { hebrew: st.he || undefined, repeats: st.repeats });
+      if (dictionary.state === 'loading' && m.translation?.parts.some((p) => p.method === 'sound')) return { error: 'Opening the dictionary…' };
+      return m.words.flat().length ? m : { error: 'There are no letters in that to draw.' };
+    } catch (e) { return { error: e.message }; }
   }
   function read(all) {
-    const body = made?.error ? [h('p', { class: 'lead' }, made.error)] : st.mode === 'trace' ? traced(t, full(), wheel, go) : made ? typed(t, made, wheel, go) : opening(t, go);
+    const body = made?.error ? [h('p', { class: 'lead' }, made.error)] : st.mode === 'trace' ? traced(t, full(), wheel, go) : made ? typed(t, made, wheel, go, st) : opening(t, go);
+    if (st.lost) body.unshift(h('p', { class: 'lead' }, 'This link names a place this template does not have, so its line could not be drawn.'));
     reading.replaceChildren(...body.filter(Boolean));
     if (all) reading.scrollTop = 0;
   }
@@ -129,7 +137,7 @@ export function stage(root, t, first) {
   if (st.mode === 'type' && !st.q && matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
   return {
     id: t.id, close: () => { run++; hand?.stop(); solid?.dispose(); wheel.clear(); },
-    set: (r) => { const from = st.view; st = { ...r, template: t.id, words: r.words.map((w) => [...w]) }; draw({ replay: true, from }); },
-    refresh: () => { const was = made?.hebrew; made = build(); if (made && was !== made.hebrew) draw({ replay: true }); else read(); },
+    set: (r) => { const from = st.view; st = take(r); draw({ replay: true, from }); },
+    refresh: () => { const was = made?.error || made?.hebrew; made = build(); if (made && was !== (made.error || made.hebrew)) draw({ replay: true }); else read(); },
   };
 }

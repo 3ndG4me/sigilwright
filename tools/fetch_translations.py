@@ -4,7 +4,7 @@ entries give, plus data/extra_words.txt. Output: tools/cache/translations.json {
 
 Usage: python3 -I tools/fetch_translations.py   (resumes; about one request every five seconds)
 """
-import collections, json, os, re, sys, time, urllib.parse, urllib.request
+import collections, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = os.path.join(ROOT, "tools", "cache")
 SUB = os.path.join(C, "subpages.json")
@@ -31,11 +31,11 @@ def keys():
     return [k for k, _ in ks.most_common()]
 
 
-def with_subpage():
-    """Words whose translation tables are on a page of their own: those that use the template that points there."""
+def using(template):
+    """The words whose pages use a template."""
     out, more = [], {}
     while True:
-        d = ask(dict(list="embeddedin", eititle="Template:see translation subpage", einamespace=0, eilimit=500, **more))
+        d = ask(dict(list="embeddedin", eititle="Template:" + template, einamespace=0, eilimit=500, **more))
         out += [p["title"] for p in d["query"]["embeddedin"]]
         more = {k: v for k, v in d.get("continue", {}).items() if k != "continue"}
         if not more:
@@ -55,24 +55,28 @@ def ask(params):
             d = json.load(urllib.request.urlopen(r, timeout=60))
             if "error" not in d:
                 return d
+        except urllib.error.HTTPError as e:
+            wait = int(e.headers.get("Retry-After") or 0)
+            print("retry", e, "after", wait, file=sys.stderr, flush=True)
+            time.sleep(wait)
         except Exception as e:
-            print("retry", e, file=sys.stderr)
-        time.sleep(30 * (k + 1))
+            print("retry", e, file=sys.stderr, flush=True)
+        time.sleep(20 * (k + 1))
     raise SystemExit("Wiktionary is not answering; run again later")
 
 
 def parse(txt):
     m = re.search(r"(?m)^==\s*English\s*==\s*$(.*?)(?=^==[^=]|\Z)", txt, re.S)
     body = m.group(1) if m else txt
-    out, see = [], "/translations" in body
-    for t in re.finditer(r"\{\{(?:trans-top|trans-top-also)\|?([^\n]*?)\}\}\s*\n(.*?)\{\{trans-bottom\}\}", body, re.S):
-        sense = re.sub(r"^id=[^|]*\|", "", t.group(1)).split("|")[0]
+    out = []
+    for t in re.finditer(r"\{\{trans-top(?:-also|-see)?(?:\|([^\n]*?))?\}\}(?:\{\{multitrans\|data=)?\s*\n(.*?)\{\{trans-bottom\}\}", body, re.S):
+        sense = re.sub(r"^id=[^|]*\|", "", t.group(1) or "").split("|")[0]
         sense = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", sense)
         he = re.search(r"(?m)^\*:? ?Hebrew:(.*(?:\n\*[:*].*)*)", t.group(2))
         if not he:
             continue
         ws = []
-        for x in re.finditer(r"\{\{t\+?\|he\|([^}]*)\}\}", he.group(1)):
+        for x in re.finditer(r"\{\{tt?\+?\|he\|([^}]*)\}\}", he.group(1)):
             parts = x.group(1).split("|")
             kv = dict(p.split("=", 1) for p in parts[1:] if "=" in p)
             w = NIQ.sub("", re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", parts[0])).strip()
@@ -80,35 +84,42 @@ def parse(txt):
                 ws.append([w, kv.get("tr", "")])
         if ws:
             out.append([sense, ws])
-    return out, see
+    return out
 
 
 def main():
+    # {word: 1 read from its own page, 2 and from its /translations page}
     done = json.load(open(OUT)) if os.path.exists(OUT) else {}
-    seen = json.load(open(SUB)) if os.path.exists(SUB) else {}  # {word: True if its tables are on a /translations subpage}
-    todo = [k for k in keys() if k not in done or k not in seen]
-    print(len(todo), "to fetch", flush=True)
-    for i in range(0, len(todo), 50):
-        chunk = todo[i:i + 50]
-        got = {p["title"]: p["revisions"][0]["slots"]["main"]["content"] for p in get(chunk)["query"]["pages"] if "revisions" in p}
-        for k in chunk:
-            done[k], see = parse(got.get(k, ""))
-            seen[k] = see
-        if i % 500 == 0:
-            json.dump(done, open(OUT, "w"), ensure_ascii=False); json.dump(seen, open(SUB, "w")); print(i, flush=True)
-        time.sleep(5)
-    json.dump(done, open(OUT, "w"), ensure_ascii=False); json.dump(seen, open(SUB, "w"))
-    sub = [k for k in with_subpage() if k in done]
-    print(len(sub), "subpages", flush=True)
-    for i in range(0, len(sub), 25):
-        chunk = sub[i:i + 25]
-        for p in get([k + "/translations" for k in chunk])["query"]["pages"]:
-            if "revisions" in p:
-                k = p["title"].rsplit("/", 1)[0]
-                new = parse(p["revisions"][0]["slots"]["main"]["content"])[0]
-                done[k] = new + [x for x in done.get(k, []) if x not in new]  # the main senses come first
-        time.sleep(5)
-    json.dump(done, open(OUT, "w"), ensure_ascii=False)
+    seen = json.load(open(SUB)) if os.path.exists(SUB) else {}
+    every = keys()
+    want = set(every)
+
+    def save():
+        json.dump(done, open(OUT, "w"), ensure_ascii=False)
+        json.dump(seen, open(SUB, "w"))
+
+    def read(words, suffix, level):
+        words = [w for w in words if w in want and int(seen.get(w, 0)) < level]
+        print(len(words), "pages", suffix, flush=True)
+        n = 25 if suffix else 50
+        for i in range(0, len(words), n):
+            chunk = words[i:i + n]
+            for p in get([w + suffix for w in chunk])["query"]["pages"]:
+                if "revisions" in p:
+                    w = p["title"].rsplit("/", 1)[0] if suffix else p["title"]
+                    new, old = parse(p["revisions"][0]["slots"]["main"]["content"]), done.get(w, [])
+                    done[w] = new + [x for x in old if x not in new] if suffix else old + [x for x in new if x not in old]
+            for w in chunk:
+                done.setdefault(w, [])
+                seen[w] = level
+            save()
+            time.sleep(5)
+    # the commonest words have their tables on a page of their own, or wrapped in a template for long lists: first
+    split = using("see translation subpage")
+    read(split, "", 1)
+    read(split, "/translations", 2)
+    read(using("multitrans"), "", 1)
+    read(every, "", 1)
     print("done", len(done), sum(1 for v in done.values() if v), "with Hebrew")
 
 

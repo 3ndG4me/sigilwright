@@ -7,7 +7,13 @@ export function sector({ r0, r1, angle, span }) {
   const a = angle - span / 2, b = angle + span / 2, big = span > 180 ? 1 : 0;
   return `M${at(r1, a)}A${r1 * K},${r1 * K} 0 ${big} 1 ${at(r1, b)}L${at(r0, b)}A${r0 * K},${r0 * K} 0 ${big} 0 ${at(r0, a)}Z`;
 }
-export const labelSize = (p) => (p.size ? p.size * K * 0.36 : Math.min((p.r1 - p.r0) * K * 0.46, (((p.r0 + p.r1) / 2) * K * p.span * Math.PI) / 180 / Math.max(1.5, p.label.length * 0.62)));
+/** The largest type that stays inside the place: upright text in a side petal has only the ring's thickness to sit in. */
+export function labelSize(p) {
+  if (p.size) return p.size * K * 0.36;
+  const thick = (p.r1 - p.r0) * K, arc = (((p.r0 + p.r1) / 2) * K * p.span * Math.PI) / 180, a = (p.angle * Math.PI) / 180;
+  const room = p.label.length < 2 ? arc : Math.min(arc, Math.hypot(thick * Math.cos(a), arc * Math.sin(a)));
+  return Math.min(thick * 0.46, (room * 0.84) / Math.max(1.4, p.label.length * 0.5));
+}
 
 /** The Rose Cross at the centre of the Golden Dawn's Rose, in its own proportions (petal radius 250). */
 export const ROSE_CROSS = {
@@ -35,8 +41,7 @@ export function drawWheel(t) {
     places.append(g);
   }
   svg.append(places);
-  if (t.id === 'golden-dawn-rose') svg.append(roseCross());
-  else if (t.kind === 'rose') svg.append(s('circle', { class: 'rim', r: K }), s('circle', { class: 'rim thin', r: t.centre * K }));
+  if (t.kind === 'rose') svg.append(roseCross());
   else svg.append(s('rect', { class: 'rim', x: -K, y: -K, width: 2 * K, height: 2 * K }));
   const under = s('g', { class: 'free' }), casing = s('g', { class: 'casing' }), ink = s('g', { class: 'ink' }), pen = s('circle', { class: 'pen', r: 11, visibility: 'hidden' });
   const lift = s('g', { class: 'lift' }, casing, ink, pen);

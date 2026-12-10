@@ -3,6 +3,7 @@ import { change } from './dom.js';
 import { chooser } from './chooser.js';
 import { parse, toHash } from './route.js';
 import { answer } from './api.js';
+import { dictionary } from './dictionary.js';
 
 const root = document.getElementById('app');
 let room = null, turn = 0;
@@ -20,7 +21,6 @@ async function route() {
   if (mine === turn) swap(() => { room = stage(root, t, r); });
 }
 addEventListener('hashchange', route);
-// The same engine for scripts: sigilwright.makeSigil('golden-dawn-rose', 'Michael'), or the #/api/ routes in the README.
-window.sigilwright = { ...engine, toHash, ready: engine.loadLexicon() };
-window.sigilwright.ready.then(() => room?.refresh());
+// The same engine for scripts: sigilwright.makeSigil('rose-hebrew', 'Michael'), or the #/api/ routes in the README.
+window.sigilwright = { ...engine, toHash, ready: dictionary.load().then(() => room?.refresh()) };
 route();

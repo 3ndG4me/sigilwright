@@ -8,7 +8,7 @@ function paint(t, room) { // the template as a picture for the plate
   const N = 2048, c = document.createElement('canvas'), x = c.getContext('2d'), R = N / 2 - 14;
   c.width = c.height = N; x.translate(N / 2, N / 2);
   const rad = (d) => (d * Math.PI) / 180;
-  x.lineWidth = t.id === 'golden-dawn-rose' ? 9 : 5; x.strokeStyle = room.line; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  x.lineWidth = t.kind === 'rose' ? 9 : 5; x.strokeStyle = room.line; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
   x.fillStyle = room.bg;
   if (t.kind === 'rose') { x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill(); } else x.fillRect(-R, -R, 2 * R, 2 * R);
   for (const p of t.places) {
@@ -21,7 +21,7 @@ function paint(t, room) { // the template as a picture for the plate
     x.font = `${p.ink ? 700 : 500} ${(labelSize(p) / 500) * R}px "Frank Ruhl Libre", serif`;
     x.fillText(p.label, p.at[0] * R, p.at[1] * R + R * 0.008);
   }
-  if (t.id === 'golden-dawn-rose') {
+  if (t.kind === 'rose') {
     const k = R / 250, poly = (a, f) => { x.beginPath(); for (let i = 0; i < a.length; i += 2) x.lineTo(a[i] * k, a[i + 1] * k); x.closePath(); x.fillStyle = f; x.fill(); }, dot = (a, b, r, f) => { x.beginPath(); x.arc(a * k, b * k, r * k, 0, 7); x.fillStyle = f; x.fill(); };
     dot(0, 0, 70, '#fff'); ROSE_CROSS.leaves.forEach((a) => poly(a, '#22b04b')); poly(ROSE_CROSS.cross, '#ffcf33');
     ROSE_CROSS.rose.forEach(([a, b]) => { dot(a, b, 16.8, '#7a0000'); dot(a, b, 16, '#e3261f'); }); dot(0, 0, 9.3, '#f2b51d');
@@ -46,7 +46,7 @@ export function mount(board, t, room, made) {
 
   const key = new T.SpotLight(0xffffff, 34, 0, 0.5, 0.7); key.position.set(-1.8, 4.6, 1.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.radius = 5; scene.add(key, key.target);
   const tex = paint(t, room), depth = 0.05, face = new T.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.02 });
-  const edge = new T.MeshStandardMaterial({ color: t.id === 'golden-dawn-rose' ? '#c9a227' : room.ink, roughness: 0.4, metalness: 0.6 });
+  const edge = new T.MeshStandardMaterial({ color: t.kind === 'rose' ? '#c9a227' : room.ink, roughness: 0.4, metalness: 0.6 });
   const plate = new T.Mesh(t.kind === 'rose' ? new T.CylinderGeometry(1, 1, depth, 160) : new T.BoxGeometry(2, depth, 2), edge), top = new T.Mesh(t.kind === 'rose' ? new T.CircleGeometry(1, 160) : new T.PlaneGeometry(2, 2), face);
   plate.position.y = -depth / 2; top.rotation.x = -Math.PI / 2; top.position.y = 0.001; top.receiveShadow = true; scene.add(plate, top);
 

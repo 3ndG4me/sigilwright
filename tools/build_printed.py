@@ -25,7 +25,7 @@ def strokes(words, T, s):
 for name, (planet, _, words) in prints.PRINTS.items():
     if planet == "rose":
         m, k, ox, oy = rose.print_on_rose()
-        out["golden-dawn-rose:" + rose.HEB_NAME["SHABBATHAI"]] = dict(
+        out["rose-hebrew:" + rose.HEB_NAME["SHABBATHAI"]] = dict(
             words=[["shin", "beth", "tau", "yod"]], strokes=strokes(words, lambda x, y: (k * x + ox, k * y + oy), k))
         continue
     n = len(kamea.KAMEAS[planet])

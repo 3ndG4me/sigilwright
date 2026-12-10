@@ -12,7 +12,7 @@ const close = (got, want, what) => {
   got.forEach((p, i) => assert.ok(Math.hypot(p[0] - want[i][0], p[1] - want[i][1]) < 1e-6, `${what}: point ${i} is ${p}, want ${want[i]}`));
 };
 test('Rose sigils match the reference figures', () => {
-  const t = template('golden-dawn-rose'), at = Object.fromEntries(t.places.map((p) => [p.id, p.at]));
+  const t = template('rose-hebrew'), at = Object.fromEntries(t.places.map((p) => [p.id, p.at]));
   for (const [w, f] of Object.entries(fx.rose)) {
     const g = goldenDawnLine(t.spell(w).map((x) => x.place), (l) => at[l], GAP);
     close(g.points, f.points, w);

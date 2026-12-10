@@ -2,14 +2,14 @@
 //
 //   import { loadLexicon, makeSigil, readSigil, toSVG, TEMPLATES } from 'sigilwright';
 //   await loadLexicon();
-//   const s = makeSigil('golden-dawn-rose', 'Michael');   // s.hebrew, s.translation, s.finished, s.onTemplate
+//   const s = makeSigil('rose-hebrew', 'Michael');   // s.hebrew, s.translation, s.finished, s.onTemplate
 //   toSVG(s.finished, { color: '#c00' });
-//   readSigil('golden-dawn-rose', s.words).exact[0];      // { word: 'Michael', meaning: ... }
-import { template, TEMPLATES } from './templates.js';
+//   readSigil('rose-hebrew', s.words).exact[0];      // { word: 'Michael', meaning: ... }
+import { template, TEMPLATES, WORKED } from './templates.js';
 import { finish, fromPrint, trace } from './sigil.js';
 import { PRINTED } from './printed.js';
 import { DISCLAIMER, nameKey, NAME_INDEX, getLexicon, setLexicon, toHebrew, nearNames, NAMES, SOUNDS_LIKE } from './hebrew.js';
-import { englishName, placesOf, readSigil } from './read.js';
+import { checkPlaces, englishName, placesOf, readSigil, skipRepeats } from './read.js';
 import { cleanHebrew, gematria, isHebrew, LETTERS } from './letters.js';
 import { toSVG, strokePaths } from './svg.js';
 
@@ -24,24 +24,28 @@ export async function loadLexicon() {
  * makeSigil(template, 'protection')                        text: English or Hebrew
  * makeSigil(template, 'protection', { hebrew: 'הגנה' })     text, with the Hebrew chosen by the caller
  * makeSigil(template, null, { words: [['mem', 'yod']] })   places, as traced by hand
+ * makeSigil('rose-english', 'harmony', { repeats: true })  draw letters already on the line again, instead of skipping them
  */
-export function makeSigil(templateId, text, { hebrew, words, ends } = {}) {
+export function makeSigil(templateId, text, { hebrew, words, ends, repeats = false } = {}) {
   const t = template(templateId), out = { template: t.id, text: text || '' };
   let name = null;
-  if (words) out.words = words.filter((w) => w.length);
+  if (words) { out.words = words.filter((w) => w.length); checkPlaces(t, out.words); }
   else if (t.script === 'hebrew') {
     out.translation = toHebrew(text);
-    out.hebrew = hebrew ? cleanHebrew(hebrew) : out.translation.hebrew;
+    out.hebrew = (hebrew && cleanHebrew(hebrew)) || out.translation.hebrew;
     out.value = gematria(out.hebrew);
     name = NAMES.find((n) => n.he === out.hebrew) || null;
     out.spelled = out.hebrew.split(' ').filter(Boolean).map((w) => t.spell(w));
     out.words = out.spelled.map((w) => w.map((x) => x.place));
   } else {
-    if (isHebrew(text)) throw new Error(`${t.name} is lettered in English. Use the Golden Dawn Rose or a square for Hebrew.`);
+    if (isHebrew(text)) throw new Error('This Rose is lettered in English. Use the Hebrew Rose or a square for Hebrew.');
     name = NAME_INDEX.get(nameKey(text)) || null;
     const list = nameKey(englishName(name, text)).replace(/'/g, '').split(' ').filter(Boolean);
     out.spelled = list.map((w) => t.spell(w));
-    out.words = list.map((w) => placesOf(t, w)).filter((w) => w.length);
+    const full = list.map((w) => placesOf(t, w)).filter((w) => w.length), short = skipRepeats(full), worked = list.length === 1 && WORKED[list[0]];
+    out.repeated = full.flat().length !== short.flat().length;
+    out.words = repeats ? full : short;
+    if (worked) { out.words = [worked.path]; out.worked = worked.source; out.spelled = [worked.letters.map((x, i) => ({ text: x, place: worked.path[i] }))]; out.repeated = false; }
     if (name) out.name = name;
   }
   // a name whose sigil the Golden Dawn prints ends as it is printed (square sigils, pp. 498-502); otherwise a bar

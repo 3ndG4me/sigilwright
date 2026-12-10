@@ -1,7 +1,8 @@
 // The panel beside the template: what a sigil says, and where that comes from.
 import { DISCLAIMER, gematria, isHebrew, LETTERS, NAMES, nearNames, readSigil, template } from '../engine/index.js';
 import { h } from './dom.js';
-import { ROOMS, TRY } from './rooms.js';
+import { familyOf, ROOMS, TRY } from './rooms.js';
+import { dictionary } from './dictionary.js';
 
 const BY_ID = Object.fromEntries(LETTERS.map((l) => [l.id, l]));
 const he = (x, cls = '') => h('span', { lang: 'he', dir: 'rtl', class: `he ${cls}` }, x);
@@ -21,13 +22,13 @@ const numbers = (value, self) => {
 };
 
 export function opening(t, go) {
-  const r = ROOMS[t.id];
-  return [h('p', { class: 'lead' }, r.about), section('Begin with', h('div', { class: 'picks' }, TRY[t.id].map((w) => pick(w, null, () => go({ q: w })))),
-    ), h('p', { class: 'source' }, `Template: ${t.source}.`)];
+  const f = familyOf(t.id);
+  return [h('p', { class: 'lead' }, ROOMS[t.id].about), section('Begin with', h('div', { class: 'picks' }, TRY[t.id].map((w) => pick(w, null, () => go({ q: w }))))),
+    section('Where it comes from', h('p', null, f.origin), t.id === 'rose-english' ? h('p', null, f.english) : null)];
 }
 
 /** made: what makeSigil returned for typed text. go({q, he}) changes what is typed or which Hebrew is used. */
-export function typed(t, made, wheel, go) {
+export function typed(t, made, wheel, go, st) {
   const out = [];
   if (t.script === 'hebrew') {
     const tr = made.translation, chosen = made.hebrew !== tr.hebrew, known = NAMES.find((n) => n.he === made.hebrew);
@@ -36,9 +37,10 @@ export function typed(t, made, wheel, go) {
     if (known) out.push(h('p', { class: 'lead' }, `${known.names[0]}. ${known.gloss}.`), h('p', { class: 'source' }, `Hebrew from ${known.source.replace(/^Hebrew: /, '')}.`));
     else if (!chosen) for (const p of tr.parts) {
       const how = { dictionary: () => [p.sound ? h('i', null, `${p.sound}. `) : null, p.meaning ? `${cap(trim(p.meaning, 90)).replace(/\.$/, '')}. ` : null, p.from ? `From “${p.from}”. ` : null],
-        sound: () => ['Not in the dictionary, so it is spelled by sound.'], typed: () => ['As you typed it.'], sourced: () => [`${p.meaning}.`] }[p.method]();
+        sound: () => [dictionary.state === 'failed' ? 'The dictionary could not be loaded, so this is spelled by sound. Reload the page to try again.' : 'Not in the dictionary, so it is spelled by sound.'], typed: () => ['As you typed it.'], sourced: () => [`${p.meaning}.`] }[p.method]();
       out.push(h('p', { class: 'lead' }, tr.parts.length > 1 ? h('b', null, `${p.input} `) : null, tr.parts.length > 1 ? he(p.hebrew) : null, tr.parts.length > 1 ? ' ' : null, ...how));
     }
+    if (chosen && tr.certain && tr.parts[0]?.name !== known) out.push(h('p', { class: 'note' }, `This is Hebrew you chose. The sources write ${made.text} as `, he(tr.hebrew), '.'));
     if (tr.dropped.length) out.push(h('p', { class: 'note' }, `Left out: ${tr.dropped.join(', ')}.`));
     const near = !tr.certain && !chosen ? nearNames(made.text) : [];
     if (near.length) out.push(section('Did you mean', h('div', { class: 'picks' }, near.map((n) => pick(n.name, trim(n.meaning, 44), () => go({ q: n.name }))))));
@@ -57,16 +59,19 @@ export function typed(t, made, wheel, go) {
   } else {
     out.push(h('p', { class: 'word' }, made.text));
     if (made.name) out.push(h('p', { class: 'lead' }, `${made.name.gloss}.`), h('p', { class: 'source' }, `${made.name.names[0]}: ${made.name.source}.`));
+    if (made.worked) out.push(h('p', { class: 'note strong' }, `Drawn as its source works it through: ${made.worked}.`));
     const label = Object.fromEntries(t.places.map((p) => [p.id, p.label]));
-    const seen = new Set(), rows = made.spelled.map((w) => {
+    const rows = made.spelled.map((w) => {
+      const seen = new Set();
       let prev = null;
       return h('ol', { class: 'letters petals' }, w.filter((x) => x.text).map((x) => {
-        const skip = t.omitRepeats ? seen.has(x.place) : x.place === prev;
+        const again = seen.has(x.place), skip = x.place === prev || (again && !st.repeats);
         prev = x.place; seen.add(x.place);
         return h('li', { class: skip ? 'skip' : null, onpointerenter: () => wheel.hint(x.place, true), onpointerleave: () => wheel.hint(x.place, false) },
-          h('b', null, x.text), h('span', null, skip ? (t.omitRepeats ? 'already on the line' : 'same petal') : `petal ${label[x.place]}${x.bySound ? ', by sound' : ''}`));
+          h('b', null, x.text), h('span', null, skip ? 'already on the line' : `petal ${label[x.place]}${x.bySound ? ', by sound' : ''}`));
       }));
     });
+    if (made.repeated) rows.push(h('div', { class: 'picks after' }, pick(st.repeats ? 'Skip repeated letters' : 'Draw repeated letters too', null, () => go({ repeats: !st.repeats }))));
     out.push(section('Letters', ...rows));
   }
   return out;
@@ -87,7 +92,7 @@ export function traced(t, words, wheel, go) {
     if (flat.length > 1) out.push(h('p', { class: 'lead' }, 'No word we know has this exact line. It is yours to name.'));
     if (r.near.length) out.push(section('Closest words', h('div', { class: 'picks' }, r.near.map((x) => pick(x.word, trim(x.meaning || '', 40), () => go({ q: x.word, he: x.hebrew && !x.sourced ? x.hebrew : null, mode: 'type' }))))));
   }
-  out.push(section(t.script === 'hebrew' ? 'What the line carries' : 'Petals', ...r.letters.map((w) => h('ol', { class: `letters ${t.script === 'hebrew' ? '' : 'petals'}` }, w.map((p) => (t.id === 'golden-dawn-rose' ? letterRow(p.letters[0], p.letters[0].value, p.place, wheel)
+  out.push(section(t.script === 'hebrew' ? 'What the line carries' : 'Petals', ...r.letters.map((w) => h('ol', { class: `letters ${t.script === 'hebrew' ? '' : 'petals'}` }, w.map((p) => (t.id === 'rose-hebrew' ? letterRow(p.letters[0], p.letters[0].value, p.place, wheel)
     : h('li', { class: 'multi', onpointerenter: () => wheel.hint(p.place, true), onpointerleave: () => wheel.hint(p.place, false) }, h('b', null, p.label),
       h('span', null, p.letters.length ? p.letters.flatMap((l, i) => [i ? ' or ' : '', he(l.char), ` ${l.name}, ${l.meaning}`]) : t.kind === 'square' ? 'no letter has this number' : ''))))))));
   if (r.value && flat.length > 1) out.push(numbers(r.value, r.hebrew));
