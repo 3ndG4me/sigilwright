@@ -97,7 +97,9 @@ for w in sorted(set(T) | set(back)):
 # Words with no entry of their own, given the closest Hebrew word and the part of its Wiktionary entry that shows the sense.
 RELATED = json.load(open(os.path.join(ROOT, "tools", "related.json")))
 for w, (h, stem) in RELATED.items():
-    gl, tr = next((g, tr) for g, tr in glosses[h] if re.search(stem, g, re.I))
+    hit = [(g, tr) for g, tr in glosses[h] if re.search(stem, g, re.I)]
+    assert hit, (w, h, stem, glosses[h])
+    gl, tr = hit[0]
     out.setdefault(w, [[h, cut(gl), tr]])
 WRONG_TITLE = {"endurance", "clairvoyance"}  # the Hebrew article is about something narrower: fitness, and remote viewing
 for w, (h, gl) in TITLES.items():  # words Wiktionary gives no Hebrew for: the title of the matching Hebrew Wikipedia article
