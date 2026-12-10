@@ -25,6 +25,7 @@ def keys(gloss):
 
 back = collections.defaultdict(dict)  # english -> hebrew -> (score, gloss, translit)
 verbs, others, nouns = set(), set(), set()
+glosses = collections.defaultdict(list)  # hebrew -> every usable (gloss, translit)
 bad_he = collections.defaultdict(lambda: [0, 0])
 for line in open(os.path.join(C, "he.jsonl"), encoding="utf-8"):
     d = json.loads(line)
@@ -40,6 +41,7 @@ for line in open(os.path.join(C, "he.jsonl"), encoding="utf-8"):
         bad_he[h][bad] += 1
         if bad:
             continue
+        glosses[h].append((gl, tr))
         for j, (k, limited) in enumerate(keys(gl)):
             sc = i + .5 * j + POS[pos] + .3 * (" " in h) + .9 * limited
             if h not in back[k] or sc < back[k][h][0]:
@@ -90,10 +92,18 @@ for w in sorted(set(T) | set(back)):
         best = sorted(c.items(), key=lambda kv: (kv[0] != PREFER.get(w), kv[1][0]))[:6]
         cut = lambda s: s if len(s) <= 90 else s[:88].rsplit(" ", 1)[0] + " …"  # noqa: E731
         out[w] = [[h.replace('"', "").replace("'", ""), cut(re.sub(r"'{2,}|\{\{.*?\}\}", "", s)), tr] for h, (_, s, tr) in best]
+        if w in PREFER and back.get(w, {}).get(PREFER[w]):  # the Hebrew entry's own wording fits the chosen sense better than the table's first
+            out[w][0][1] = cut(back[w][PREFER[w]][1])
+# Words with no entry of their own, given the closest Hebrew word and the part of its Wiktionary entry that shows the sense.
+RELATED = json.load(open(os.path.join(ROOT, "tools", "related.json")))
+for w, (h, stem) in RELATED.items():
+    gl, tr = next((g, tr) for g, tr in glosses[h] if re.search(stem, g, re.I))
+    out.setdefault(w, [[h, cut(gl), tr]])
+WRONG_TITLE = {"endurance", "clairvoyance"}  # the Hebrew article is about something narrower: fitness, and remote viewing
 for w, (h, gl) in TITLES.items():  # words Wiktionary gives no Hebrew for: the title of the matching Hebrew Wikipedia article
     h = clean(h)
-    if w not in out and ok(h) and not re.search(r"(?i)\b(film|album|song|band|company|town|city|village|surname|given name|magazine|novel|series|game|singer|brand|topics|disambiguation)\b", gl):
-        out[w] = [[h, gl or w, "", "Wikipedia"]]
+    if w not in out and w not in WRONG_TITLE and ok(h) and not re.search(r"(?i)\b(film|album|song|band|company|town|city|village|surname|given name|magazine|novel|series|game|singer|brand|topics|disambiguation)\b", gl):
+        out[w] = [[h.replace("'", ""), gl or w, "", "Wikipedia"]]
 for old, new in (("magick", "magic"), ("magickal", "magical")):  # spellings the sources use and the dictionary does not
     if new in out:
         out.setdefault(old, out[new])
