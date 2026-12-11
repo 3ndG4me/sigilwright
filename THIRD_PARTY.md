@@ -1,5 +1,7 @@
 # Third-party material
 
+Sigilwright's own code is under the MIT licence ([LICENSE](LICENSE)). These parts are not; each keeps the licence given here.
+
 | What | Where | Licence |
 |---|---|---|
 | English-Hebrew dictionary, from [Wiktionary](https://en.wiktionary.org) and its [Kaikki](https://kaikki.org/dictionary/Hebrew/) extract, and, for words it lacks, article titles from [Hebrew Wikipedia](https://he.wikipedia.org); reordered and shortened | `js/engine/lexicon.js` | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). That file stays under this licence. |

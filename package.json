@@ -2,6 +2,7 @@
   "name": "sigilwright",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Draw accurate sigils on traditional templates: type a word, or trace one by hand and read it back.",
   "exports": { ".": "./js/engine/index.js" },

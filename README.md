@@ -97,4 +97,6 @@ By address:
 
 `js/engine/lexicon.js` comes from `tools/fetch_translations.py` and `tools/build_lexicon.py`. The ring letters come from `tools/build_scripts.py`. The names, ready-made angels, printed sigils and test values come from the `build_*` and `make_fixtures` scripts, which read a separate folder of reference figures.
 
-Credits and licences for the dictionary, font and 3D library are in [THIRD_PARTY.md](THIRD_PARTY.md).
+## Licence
+
+The code is under the [MIT licence](LICENSE). The dictionary (CC BY-SA 4.0), the ring letters (CC BY 4.0 and SIL OFL 1.1), the font (SIL OFL 1.1) and three.js (MIT) keep their own licences: see [THIRD_PARTY.md](THIRD_PARTY.md).

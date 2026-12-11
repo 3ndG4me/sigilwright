@@ -8,7 +8,7 @@ for (const p of parts) for (const f of readdirSync(join(root, p), { recursive: t
 const v = `v-${hash.digest('hex').slice(0, 10)}`;
 rmSync(dist, { recursive: true, force: true }); mkdirSync(join(dist, v), { recursive: true });
 for (const p of parts) cpSync(join(root, p), join(dist, v, p), { recursive: true });
-for (const f of ['favicon.svg', 'THIRD_PARTY.md']) cpSync(join(root, f), join(dist, f));
+for (const f of ['favicon.svg', 'LICENSE', 'THIRD_PARTY.md']) cpSync(join(root, f), join(dist, f));
 writeFileSync(join(dist, 'index.html'), readFileSync(join(root, 'index.html'), 'utf8').replace(/"(css|fonts|js)\//g, `"${v}/$1/`));
 writeFileSync(join(dist, '.nojekyll'), '');
 console.log(`dist/${v}`);
