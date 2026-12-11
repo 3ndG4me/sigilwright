@@ -40,12 +40,14 @@ export function solidParts(T, sigil, r, ring = null) {
 /**
  * A binary STL, `width` millimetres across. disc: stand everything in relief on a solid round plate, so it prints in one piece.
  * Without it the file holds only the line, the circles and the letters, as the 3D view shows them.
+ * Returns { file, top }: top is the height in millimetres where the disc ends and the relief begins, 0 without a disc.
  */
 export function stl(T, sigil, ring = null, { width = 80, disc = !!ring } = {}) {
   const b = sigil.bounds, far = Math.max(0.1, ...sigil.strokes.flatMap((s) => [...s.paths.flat(), ...s.marks.flatMap((m) => m.points || [[Math.hypot(...m.c) + m.r, 0]])]).map((p) => Math.hypot(p[0], p[1])));
   const line = ring ? 0.02 : 0.03, edge = (ring ? RING.outer : far + 0.06) + 0.03, tris = [], parts = solidParts(T, sigil, line, ring);
   const k = width / (disc ? 2 * edge : ring ? 2 * (RING.outer + line * 0.62) : Math.max(b.x1 - b.x0, b.y1 - b.y0, 0.2) + 2 * line);
-  if (disc) { const thick = Math.max(0.05, 2 / k); parts.push({ geometry: new T.CylinderGeometry(edge, edge, thick, 180), place: (m) => { m.rotation.x = Math.PI / 2; m.position.z = 0.004 + thick / 2; } }); } // at least two millimetres
+  const thick = disc ? Math.max(0.05, 2 / k) : 0;
+  if (disc) { parts.push({ geometry: new T.CylinderGeometry(edge, edge, thick, 180), place: (m) => { m.rotation.x = Math.PI / 2; m.position.z = 0.004 + thick / 2; } }); } // at least two millimetres
   for (const p of parts) {
     const m = new T.Mesh(p.geometry);
     p.place(m, 1); m.updateMatrixWorld();
@@ -63,5 +65,5 @@ export function stl(T, sigil, ring = null, { width = 80, disc = !!ring } = {}) {
   const buf = new DataView(new ArrayBuffer(84 + tris.length * 50));
   buf.setUint32(80, tris.length, true);
   tris.forEach((tri, i) => tri.flat().forEach((x, j) => buf.setFloat32(84 + i * 50 + j * 4, x, true)));
-  return buf.buffer;
+  return { file: buf.buffer, top: thick * k };
 }

@@ -26,7 +26,7 @@ Both are the Rose Cross. They differ in one thing: K and Th (Kaph and Tau) trade
 
 A finished sigil can wear a ring of words, as talismans traditionally do. The ring can be lettered in Hebrew, Theban, Celestial, Malachim, Passing the River, the Alphabet of the Magi, Enochian, or exactly as you type it (Latin, Greek or Hebrew). Scripts that stand for Hebrew letters use the Hebrew spelling of what you type.
 
-The 3D print file (STL) comes two ways: only the sigil, circles and letters, as modelled, or all of it in relief on a solid disc.
+The 3D print file (STL) comes two ways: only the sigil, circles and letters, as modelled, or all of it in relief on a solid disc. The preview shows the disc in a colour of its own, black unless you choose another (white under a black sigil). An STL file holds no colours, so the page gives the height where the disc ends: change the plastic there to print in two.
 
 The Book of Names (`#/names`) holds 222 angels, choirs, intelligences and spirits ready made, each ringed with the Name a source pairs it with: AGLA round Uriel, ADNI round Michael, the sign's arrangement of YHVH round the angels of the zodiac. Each set says where its pairing is printed.
 

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { ANGELS, gematria, loadLexicon, loadScripts, makeSigil, nearNames, NAMES, readSigil, readyFor, SCRIPTS, setRing, spellRing, TEMPLATES, toHebrew, toSVG } from '../js/engine/index.js';
 import { PRINTED } from '../js/engine/printed.js';
 import { parse, toHash } from '../js/app/route.js';
+import { BLACK, discFor, WHITE } from '../js/app/finish.js';
+import { stl } from '../js/app/solid.js';
+import * as T from '../vendor/three.js';
 
 await loadLexicon();
 test('a known name always gives its sourced Hebrew', () => {
@@ -97,4 +100,18 @@ test('a ring says what was typed, in the script asked for', () => {
 test('a ring and a colour survive the address', () => {
   const r = parse(toHash({ template: 'rose-hebrew', q: 'Uriel', view: '3d', ring: 'AGLA', script: 'theban', color: '#c8102e' }));
   assert.deepEqual([r.ring, r.script, r.color, r.view], ['AGLA', 'theban', '#c8102e', '3d']);
+});
+test('a disc is black, or white under a line too dark to see on black', () => {
+  for (const c of ['#ffffff', '#f3efe6', '#f2c14e', '#e0201b', '#2f6bff', '#5646d6']) assert.equal(discFor(c), BLACK, c);
+  for (const c of ['#111111', '#000000', '#1c0d00', '#00160c']) assert.equal(discFor(c), WHITE, c);
+});
+test('the disc ends at the height given, at least two millimetres up, with the sigil standing on it', () => {
+  const { finished } = makeSigil('rose-hebrew', 'Michael');
+  for (const width of [40, 80, 200]) {
+    const { file, top } = stl(T, finished, null, { width, disc: true }), d = new DataView(file), n = d.getUint32(80, true);
+    const z = Array.from({ length: n * 3 }, (_, i) => d.getFloat32(84 + Math.floor(i / 3) * 50 + 12 + (i % 3) * 12 + 8, true));
+    assert.ok(top >= 1.999); assert.ok(Math.abs(Math.min(...z.slice(0, 9e4))) < 1e-3);
+    assert.ok(z.filter((v) => Math.abs(v - top) < 1e-3).length >= 180 * 3, 'the disc has a flat top there'); assert.ok(z.some((v) => v > top + 0.3));
+  }
+  assert.equal(stl(T, finished, null, { disc: false }).top, 0);
 });
