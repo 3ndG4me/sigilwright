@@ -2,7 +2,7 @@ import { SCRIPTS } from '../engine/index.js';
 //  #/                                     the templates
 //  #/rose-hebrew?q=Michael                a word on a template; also he= (the Hebrew to use), repeats=1, view=sigil|3d
 //                                         ring= (words set round it), script= (hebrew, theban, celestial, …), color=c8102e
-//  #/names                                the Book of Names, every ready-made sigil; also q=, script=, on=rose-english
+//  #/names                                the Book of Names, every ready-made sigil; also q=, set=, script=, on=rose-english
 //  #/square-sun?trace=6>32>3              a line traced by hand, words apart by "|"
 //  #/api/draw/<template>/<text>           JSON instead of a page; also /api/read/<template>/<trace>, /api/hebrew/<text>,
 //                                         /api/svg/<template>/<text>, /api/templates
@@ -15,7 +15,7 @@ export function parse(hash) {
   const [p, query = ''] = hash.replace(/^#?\/?/, '').split(/\?(.*)/s), parts = p.split('/').filter(Boolean).map(decode), q = new URLSearchParams(query);
   if (parts[0] === 'api') return { api: parts[1] || 'help', args: parts.slice(2), options: Object.fromEntries(q) };
   const view = q.get('view'), color = /^[0-9a-f]{6}$/i.test(q.get('color') || '') ? `#${q.get('color').toLowerCase()}` : null, letters = SCRIPTS.some((s) => s.id === q.get('script')) ? q.get('script') : 'hebrew';
-  if (['names', 'angels'].includes(parts[0])) return { page: 'names', q: q.get('q') || '', script: letters, on: q.get('on') === 'rose-english' ? 'rose-english' : 'rose-hebrew' };
+  if (['names', 'angels'].includes(parts[0])) return { page: 'names', set: q.get('set') || '', q: q.get('q') || '', script: letters, on: q.get('on') === 'rose-english' ? 'rose-english' : 'rose-hebrew' };
   return { template: parts[0] || null, q: q.get('q') || '', he: q.get('he') || null, mode: q.has('trace') ? 'trace' : 'type', words: path.read(q.get('trace') || ''), repeats: q.has('repeats'), view: ['sigil', '3d'].includes(view) ? view : 'template', ring: q.get('ring') || '', script: letters, color };
 }
 export function toHash({ template, q, he, mode, words, view, repeats, ring, script, color }) {

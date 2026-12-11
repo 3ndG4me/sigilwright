@@ -44,6 +44,6 @@ export function gallery(root, first) {
     none.hidden = any > 0; none.textContent = any ? '' : `Nothing here matches “${st.q.trim()}”. Any name can still be typed on the Rose.`;
   }
   document.title = `${READY} · Sigilwright`;
-  loadScripts().then(() => { root.replaceChildren(page); scrollTo(0, gallery.at || 0); set(st); });
+  loadScripts().then(() => { root.replaceChildren(page); scrollTo(0, gallery.at || 0); set(st); if (first.set) groups.find((x) => x.g.id === first.set)?.el.scrollIntoView(); });
   return { id: 'names', set: (r) => set(r), refresh() {}, close() { gallery.at = scrollY; seen.disconnect(); } };
 }
