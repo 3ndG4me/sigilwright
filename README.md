@@ -2,18 +2,17 @@
 
 Draw accurate sigils on traditional templates. Type a word and watch its sigil trace itself, or trace a line by hand and read what it says. Every sigil can be lifted off its template, ringed with a Name, coloured, turned in 3D, and saved.
 
-It runs entirely in the browser. Nothing you type leaves your machine.
-
 ## Templates
 
 **Rose Cross.** Twenty-two petals, one for each Hebrew letter. A name is traced from petal to petal.
 
-| Version | Letters as given by |
-|---|---|
-| Hebrew | The Order's own text: Regardie, *The Golden Dawn*, Diagram 20 and pp. 310–313; traced by the rules on pp. 482–485 |
-| English | The Rose as drawn in Regardie, *How to Make and Use Talismans* (1972), lettered in English as in Kraig, *Modern Magick* (1988), Lesson Seven |
+| Version | Petals | Letters |
+|---|---|---|
+| Hebrew | The Order's own text: Regardie, *The Golden Dawn*, Diagram 20 and pp. 310–313; traced by the rules on pp. 482–485 | Hebrew |
+| English | The same as the Hebrew, petal for petal | English, as in Kraig, *Modern Magick* (1988), Lesson Seven |
+| English (Kraig) | As *Modern Magick* prints them, and as Regardie draws the Rose in *How to Make and Use Talismans* (1972): K and Th (Kaph and Tau) trade places | The same |
 
-Both are the Rose Cross. They differ in one thing: K and Th (Kaph and Tau) trade petals in the English version, as each source prints it. In English, a letter already on the line is skipped unless you ask for it.
+In English, a letter already on the line is skipped unless you ask for it.
 
 **Planetary squares.** Saturn, Jupiter, Mars, the Sun, Venus, Mercury and the Moon. Each Hebrew letter becomes a number on the planet's magic square.
 
@@ -87,7 +86,7 @@ By address:
 | `&ring=AGLA&script=theban&color=c8102e` | a ring, its letters, and a colour |
 | `#/names?q=venus` | the Book of Names |
 | `&he=…` | the Hebrew to use instead of the first match |
-| `&repeats=1` | on the English Rose, draw letters that are already on the line |
+| `&repeats=1` | on either English Rose, draw letters that are already on the line |
 | `#/square-sun?trace=6>32>3` | a traced line, with words apart by a vertical bar |
 | `#/api/draw/<template>/<text>` | JSON with the Hebrew, the path and the SVG |
 | `#/api/svg/…`, `#/api/read/…`, `#/api/hebrew/…`, `#/api/templates` | the SVG alone, a reading, a translation, the templates |

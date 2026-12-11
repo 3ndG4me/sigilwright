@@ -33,14 +33,14 @@ const PETAL = {
 };
 for (const p of gdPlaces) [p.fill, p.ink] = PETAL[p.id];
 
-// The same Rose lettered in English (Kraig, Modern Magick, Lesson Seven), with the Golden Dawn's English powers for each letter.
-// Its one difference from the Hebrew above: Kaph and Tau trade places, as in Regardie's own drawing of the Rose.
+// The same Rose lettered in English (the letters as in Kraig, Modern Magick, Lesson Seven), in two versions: with every petal
+// where the Hebrew above has it, and as Kraig prints it, where Kaph and Tau trade places, as in Regardie's own drawing of the Rose.
 const ENGLISH = {
   heh: 'H', qoph: 'K, Q', tzaddi: 'Tz', ayin: 'A, O', samekh: 'S', nun: 'N', lamed: 'L', yod: 'Y, I, J', teth: 'T', cheth: 'Ch', zayin: 'Z', vau: 'V, O, U',
   kaph: 'K, Kh', tau: 'T, Th', gimel: 'G, Gh', daleth: 'D, Dh', beth: 'B, V', resh: 'R, Rh', peh: 'P, Ph, F', aleph: 'A, E', shin: 'S, Sh', mem: 'M',
 };
 const SWAP = { kaph: 'tau', tau: 'kaph' };
-const enPlaces = gdPlaces.map((p) => { const id = SWAP[p.id] || p.id; return { ...p, id, label: ENGLISH[id], fill: PETAL[id][0], ink: PETAL[id][1] }; });
+const lettered = (swap) => gdPlaces.map((p) => { const id = swap[p.id] || p.id; return { ...p, id, label: ENGLISH[id], fill: PETAL[id][0], ink: PETAL[id][1] }; });
 
 // How an English word reaches the petals. Where a letter is on two petals, the choice follows the books' own worked
 // examples (Michael: M, I, K, A/E, L; and M, A, G, I, CH, K in Ritual) and the Golden Dawn's letter powers (p. 52).
@@ -92,7 +92,9 @@ const spellHebrew = (word) => [...word].map((ch) => ({ text: ch, letter: BY_CHAR
 export const TEMPLATES = [
   { id: 'rose-hebrew', kind: 'rose', family: 'rose', variant: 'Hebrew', name: 'Rose Cross in Hebrew', script: 'hebrew', rules: 'golden-dawn', places: gdPlaces, centre: 0.28, color: '#ffcf33',
     source: 'Regardie, The Golden Dawn, Diagram 20, p. 313; pp. 482–485', spell: spellHebrew },
-  { id: 'rose-english', kind: 'rose', family: 'rose', variant: 'English', name: 'Rose Cross in English', script: 'english', rules: 'plain', places: enPlaces, centre: 0.28, color: '#ffcf33',
+  { id: 'rose-english-order', kind: 'rose', family: 'rose', variant: 'English', name: 'Rose Cross in English', script: 'english', rules: 'plain', places: lettered({}), centre: 0.28, color: '#ffcf33',
+    source: 'Regardie, The Golden Dawn, Diagram 20, p. 313 (the petals); Kraig, Modern Magick, Lesson Seven (the English letters)', spell: spellEnglish },
+  { id: 'rose-english', kind: 'rose', family: 'rose', variant: 'English (Kraig)', name: 'Rose Cross in English, after Kraig', script: 'english', rules: 'plain', places: lettered(SWAP), centre: 0.28, color: '#ffcf33',
     source: 'Regardie, How to Make and Use Talismans (the Rose as drawn); Kraig, Modern Magick, Lesson Seven (the English letters)', spell: spellEnglish },
   square('saturn', 'Saturn', '#1b1a17'), square('jupiter', 'Jupiter', '#9a4dff'), square('mars', 'Mars', '#e3261f'), square('sun', 'the Sun', '#ff8c1a'),
   square('venus', 'Venus', '#00b36b'), square('mercury', 'Mercury', '#ffd21f'), square('moon', 'the Moon', '#2a5cff'),

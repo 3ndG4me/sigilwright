@@ -115,3 +115,11 @@ test('the disc ends at the height given, at least two millimetres up, with the s
   }
   assert.equal(stl(T, finished, null, { disc: false }).top, 0);
 });
+test('the two English Roses differ only in K and Th', () => {
+  const at = (id) => Object.fromEntries(TEMPLATES.find((t) => t.id === id).places.map((p) => [p.id, p.at])), he = at('rose-hebrew'), en = at('rose-english-order'), kr = at('rose-english');
+  assert.deepEqual(en, he);
+  assert.deepEqual(Object.keys(he).filter((k) => `${kr[k]}` !== `${he[k]}`).sort(), ['kaph', 'tau']);
+  assert.deepEqual([kr.kaph, kr.tau], [he.tau, he.kaph]);
+  const path = (id, w) => JSON.stringify(makeSigil(id, w).finished.strokes);
+  assert.equal(path('rose-english', 'Uriel'), path('rose-english-order', 'Uriel')); assert.notEqual(path('rose-english', 'Michael'), path('rose-english-order', 'Michael'));
+});

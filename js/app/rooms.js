@@ -6,7 +6,8 @@ const pale = 'rgba(255,255,255,.22)', glare = 'rgba(255,255,255,.5)';
 const rose = { name: 'Rose Cross', bg: '#070709', ink: '#f3efe6', line: '#17171b', sigil: '#ffffff', lit: '#2a2a31' };
 export const ROOMS = {
   'rose-hebrew': { ...rose, variant: 'This is the Rose as the Order’s own text lays it out: Regardie, The Golden Dawn, pp. 310–313, traced by the rules on pp. 482–485.', about: 'The original Golden Dawn Rose, lettered in Hebrew. Type in English or Hebrew.' },
-  'rose-english': { ...rose, variant: 'This is the Rose as Regardie draws it in How to Make and Use Talismans (1972), where Kaph and Tau trade places, with the petals lettered in English as in Donald Michael Kraig’s Modern Magick (1988), Lesson Seven.', about: 'The Golden Dawn Rose, lettered in English. Type any word as you’d spell it.' },
+  'rose-english-order': { ...rose, variant: 'This English Rose keeps every petal where the Order’s own text puts it: Regardie, The Golden Dawn, pp. 310–313. The petals are lettered in English as in Donald Michael Kraig’s Modern Magick (1988), Lesson Seven.', about: 'The Golden Dawn Rose, lettered in English. Type any word as you’d spell it.' },
+  'rose-english': { ...rose, variant: 'This is the English Rose as Donald Michael Kraig prints it in Modern Magick (1988), Lesson Seven. K and Th (Kaph and Tau) trade places, as they do where Regardie draws the Rose in How to Make and Use Talismans (1972).', about: 'The English Rose from Kraig’s Modern Magick, where K and Th trade places. Type any word as you’d spell it.' },
   'square-saturn': planet('Saturn', '♄', '#0c0c0e', '#ece8dd', pale),
   'square-jupiter': planet('Jupiter', '♃', '#6a28d2', '#ffffff', pale),
   'square-mars': planet('Mars', '♂', '#cf1b16', '#ffffff', pale),
@@ -19,7 +20,7 @@ const called = (r) => `${['Sun', 'Moon'].includes(r.name) ? 'the ' : ''}${r.name
 for (const [k, r] of Object.entries(ROOMS)) if (k.startsWith('square-')) r.about = `The kamea of ${called(r)}. Type in English or Hebrew, and each letter becomes a number on the square.`;
 /** The two templates, and the versions of each. */
 export const FAMILIES = {
-  rose: { name: 'Rose Cross', ids: Object.keys(ROOMS).filter((k) => k.startsWith('rose-')), label: (id) => (id === 'rose-hebrew' ? 'Hebrew' : 'English'), choose: 'Letters',
+  rose: { name: 'Rose Cross', ids: Object.keys(ROOMS).filter((k) => k.startsWith('rose-')), label: (id) => ({ 'rose-hebrew': 'Hebrew', 'rose-english-order': 'English', 'rose-english': 'English (Kraig)' }[id]), choose: 'Versions',
     about: 'The sigil template taught to the Golden Dawn’s inner order, with a petal for each Hebrew letter.',
     origin: 'The rose on a cross is the emblem of the Rosicrucians, and the grouping of the letters by three, seven and twelve comes from the Sepher Yetzirah. This Rose of twenty-two lettered petals belongs to the Golden Dawn’s inner order, whose paper “Sigils from the Rose” teaches how to trace “any word or name” on it. Israel Regardie published the Order’s papers in four volumes, 1937 to 1940.' },
   squares: { name: 'Planetary squares', ids: Object.keys(ROOMS).filter((k) => k.startsWith('square-')), label: (id) => ROOMS[id].name, choose: 'Planets',
@@ -31,7 +32,8 @@ export const titleOf = (id) => (id.startsWith('rose-') ? 'Rose Cross' : `Square 
 /** Names to start from, all with their Hebrew or their worked example in the source. */
 export const TRY = {
   'rose-hebrew': ['Metatron', 'Elohim', 'Binah', 'Michael', 'protection'],
-  'rose-english': ['Michael', 'harmony', 'magick', 'clarity', 'Uriel'],
+  'rose-english-order': ['Michael', 'harmony', 'magick', 'clarity', 'Uriel'],
+  'rose-english': ['magick', 'truth', 'Michael', 'strength', 'Uriel'],
   'square-saturn': ['Zazel', 'Agiel', 'patience'], 'square-jupiter': ['Hismael', 'Iophiel', 'abundance'], 'square-mars': ['Graphiel', 'Bartzabel', 'courage'],
   'square-sun': ['Nakhiel', 'Sorath', 'success'], 'square-venus': ['Hagiel', 'Kedemel', 'friendship'], 'square-mercury': ['Tiriel', 'Taphthartharath', 'knowledge'],
   'square-moon': ['Chashmodai', 'dream', 'secret'],

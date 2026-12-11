@@ -9,7 +9,7 @@ const index = (a, set) => plain(`${a.name} ${a.he} ${a.of} ${a.ring} ${set}`).sp
 export const finds = (words, q) => plain(q).split(/\s+/).filter(Boolean).every((w) => words.some((f) => f.startsWith(w)));
 /** A small drawing of a ready-made sigil. */
 export function picture(a, on, options = {}) {
-  const english = on === 'rose-english', m = makeSigil(on, a.name, { hebrew: english ? undefined : a.he });
+  const english = on.startsWith('rose-english'), m = makeSigil(on, a.name, { hebrew: english ? undefined : a.he });
   return toSVG(m.finished, { color: a.color || ROOMS[on].sigil, title: '', ...options }).replace('role="img"', 'aria-hidden="true"');
 }
 const kept = { q: '', open: new Set() }; // what was searched and opened stays so from one template to the next

@@ -8,7 +8,7 @@ import { toHash } from './route.js';
 const short = { quarters: 'Quarters', sephiroth: 'Sephiroth', choirs: 'Choirs', elements: 'Elements', planets: 'Planets', zodiac: 'Zodiac', signs: 'Signs', houses: 'Houses', decans: 'Decans', triplicities: 'Triplicities', shem: 'Seventy-two' };
 export function gallery(root, first) {
   let st = { ...first }, wait = 0;
-  const on = (a) => a.template || st.on, href = (a) => toHash({ template: on(a), q: a.name, he: on(a) === 'rose-english' ? null : a.he, view: 'sigil', ring: a.ring, script: st.script, color: a.color });
+  const on = (a) => a.template || st.on, href = (a) => toHash({ template: on(a), q: a.name, he: on(a).startsWith('rose-english') ? null : a.he, view: 'sigil', ring: a.ring, script: st.script, color: a.color });
   const draw = (tile) => {
     const { a, face } = tile, room = ROOMS[on(a)], key = `${on(a)} ${st.script}`;
     if (tile.drawn === key) return;
@@ -27,7 +27,7 @@ export function gallery(root, first) {
   });
   const search = h('input', { type: 'search', placeholder: 'Find a name, a sign or a planet', 'aria-label': 'Find a name', autocomplete: 'off', spellcheck: 'false', oninput: () => { clearTimeout(wait); wait = setTimeout(() => set({ ...st, q: search.value }), 150); } });
   const choice = (label, items, key) => { const x = h('select', { 'aria-label': label, onchange: () => set({ ...st, [key]: x.value }) }, items.map(([v, n]) => h('option', { value: v }, n))); return h('label', { class: 'pickone' }, h('span', null, label), x); };
-  const letters = choice('Ring letters', SCRIPTS.filter((s) => s.id !== 'plain').map((s) => [s.id, s.name]), 'script'), rose = choice('Rose', [['rose-hebrew', 'Hebrew'], ['rose-english', 'English']], 'on');
+  const letters = choice('Ring letters', SCRIPTS.filter((s) => s.id !== 'plain').map((s) => [s.id, s.name]), 'script'), rose = choice('Rose', [['rose-hebrew', 'Hebrew'], ['rose-english-order', 'English'], ['rose-english', 'English (Kraig)']], 'on');
   const none = h('p', { class: 'lead', hidden: true }), jump = h('nav', { class: 'jump', 'aria-label': 'Sets' }, groups.map(({ g, el }) => h('button', { type: 'button', onclick: () => el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, short[g.id])));
   const page = h('div', { class: 'gallery' }, h('header', { class: 'gallery-top' }, h('a', { class: 'back', href: '#/' }, 'Sigilwright'), h('h1', null, READY), h('div', { class: 'gallery-tools' }, search, letters, rose), jump), none, groups.map((g) => g.el));
   function set(next) {

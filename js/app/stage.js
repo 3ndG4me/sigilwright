@@ -46,7 +46,7 @@ export function stage(root, t, first) {
   }
   /** Take a ready-made sigil, with its ring and colour, in the view and the letters already in use. */
   function choose(a, on) {
-    location.hash = toHash({ template: on, q: a.name, he: on === 'rose-english' ? null : a.he, view: st.view, ring: a.ring, script: st.script, color: a.color });
+    location.hash = toHash({ template: on, q: a.name, he: on.startsWith('rose-english') ? null : a.he, view: st.view, ring: a.ring, script: st.script, color: a.color });
   }
   async function finish(next) {
     st = { ...st, ...next };
