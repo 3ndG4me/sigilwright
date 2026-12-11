@@ -12,7 +12,7 @@ const templates = (f) => ({
 });
 const set = (id) => ANGELS.find((s) => s.id === id).angels;
 const book = {
-  name: READY, about: 'Angels, choirs and spirits, each ready made and ringed with its Name.', choose: 'Sets', ids: ['quarters', 'planets', 'zodiac', 'shem'], start: 'quarters',
+  name: READY, about: `${ANGELS.reduce((n, s) => n + s.angels.length, 0)} finished sigils of angels and spirits, each circled by the divine name it’s paired with.`, choose: 'Sets', ids: ['quarters', 'planets', 'zodiac', 'shem'], start: 'quarters',
   label: (id) => ({ quarters: 'Quarters', planets: 'Planets', zodiac: 'Zodiac', shem: 'The 72' }[id]), href: (id) => `#/names${id === 'quarters' ? '' : `?set=${id}`}`,
   hang: () => null,
   async draw(door, box, id, k) {

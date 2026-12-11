@@ -5,8 +5,8 @@ const planet = (name, sign, bg, ink, lit) => ({ name, sign: sign + String.fromCh
 const pale = 'rgba(255,255,255,.22)', glare = 'rgba(255,255,255,.5)';
 const rose = { name: 'Rose Cross', bg: '#070709', ink: '#f3efe6', line: '#17171b', sigil: '#ffffff', lit: '#2a2a31' };
 export const ROOMS = {
-  'rose-hebrew': { ...rose, variant: 'This is the Rose as the Order’s own text lays it out: Regardie, The Golden Dawn, pp. 310–313, traced by the rules on pp. 482–485.', about: 'Twenty-two petals, one for each Hebrew letter. Type in English and it is put into Hebrew.' },
-  'rose-english': { ...rose, variant: 'This is the Rose as Regardie draws it in How to Make and Use Talismans (1972), where Kaph and Tau trade places, with the petals lettered in English as in Donald Michael Kraig’s Modern Magick (1988), Lesson Seven.', about: 'The same Rose lettered in English, so a word goes straight onto the petals.' },
+  'rose-hebrew': { ...rose, variant: 'This is the Rose as the Order’s own text lays it out: Regardie, The Golden Dawn, pp. 310–313, traced by the rules on pp. 482–485.', about: 'The original Golden Dawn Rose, lettered in Hebrew. Type in English or Hebrew.' },
+  'rose-english': { ...rose, variant: 'This is the Rose as Regardie draws it in How to Make and Use Talismans (1972), where Kaph and Tau trade places, with the petals lettered in English as in Donald Michael Kraig’s Modern Magick (1988), Lesson Seven.', about: 'The Golden Dawn Rose, lettered in English. Type any word as you’d spell it.' },
   'square-saturn': planet('Saturn', '♄', '#0c0c0e', '#ece8dd', pale),
   'square-jupiter': planet('Jupiter', '♃', '#6a28d2', '#ffffff', pale),
   'square-mars': planet('Mars', '♂', '#cf1b16', '#ffffff', pale),
@@ -15,18 +15,19 @@ export const ROOMS = {
   'square-mercury': planet('Mercury', '☿', '#ffd21f', '#1b1600', glare),
   'square-moon': planet('Moon', '☽', '#2250e6', '#ffffff', pale),
 };
-for (const [k, r] of Object.entries(ROOMS)) if (k.startsWith('square-')) r.about = 'Each letter becomes a number on the planet’s magic square.';
+const called = (r) => `${['Sun', 'Moon'].includes(r.name) ? 'the ' : ''}${r.name}`;
+for (const [k, r] of Object.entries(ROOMS)) if (k.startsWith('square-')) r.about = `The kamea of ${called(r)}. Type in English or Hebrew, and each letter becomes a number on the square.`;
 /** The two templates, and the versions of each. */
 export const FAMILIES = {
   rose: { name: 'Rose Cross', ids: Object.keys(ROOMS).filter((k) => k.startsWith('rose-')), label: (id) => (id === 'rose-hebrew' ? 'Hebrew' : 'English'), choose: 'Letters',
-    about: 'A sigil traced across the petals of the Rose, letter by letter.',
+    about: 'The sigil template taught to the Golden Dawn’s inner order, with a petal for each Hebrew letter.',
     origin: 'The rose on a cross is the emblem of the Rosicrucians, and the grouping of the letters by three, seven and twelve comes from the Sepher Yetzirah. This Rose of twenty-two lettered petals belongs to the Golden Dawn’s inner order, whose paper “Sigils from the Rose” teaches how to trace “any word or name” on it. Israel Regardie published the Order’s papers in four volumes, 1937 to 1940.' },
   squares: { name: 'Planetary squares', ids: Object.keys(ROOMS).filter((k) => k.startsWith('square-')), label: (id) => ROOMS[id].name, choose: 'Planets',
-    about: 'A sigil traced from number to number on one of seven magic squares.',
+    about: 'Also called kameas: one magic square for each planet, printed by Agrippa in 1533.',
     origin: 'Magic squares given to the seven planets reached Europe in Latin translations of medieval Arabic texts. Agrippa printed these seven in 1533, with the names of their intelligences and spirits. The rules for reducing a letter to the square, and the printed sigils, follow the Golden Dawn’s papers as Regardie published them.' },
 };
 export const familyOf = (id) => FAMILIES[id.startsWith('rose-') ? 'rose' : 'squares'];
-export const titleOf = (id) => (id.startsWith('rose-') ? 'Rose Cross' : `Square of ${['Sun', 'Moon'].includes(ROOMS[id].name) ? 'the ' : ''}${ROOMS[id].name}`);
+export const titleOf = (id) => (id.startsWith('rose-') ? 'Rose Cross' : `Square of ${called(ROOMS[id])}`);
 /** Names to start from, all with their Hebrew or their worked example in the source. */
 export const TRY = {
   'rose-hebrew': ['Metatron', 'Elohim', 'Binah', 'Michael', 'protection'],
